@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MercaCerto · Sua lista mais barata (protótipo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6FB; --card:#FFFFFF; --ink:#0E1322; --muted:#6B7287; --line:#E6E9F2;
+  --brand:#0B6BCB; --brand-2:#22B8E8; --good:#10A36E; --good-soft:#E3F7EE; --warn:#C2410C; --warn-soft:#FFF1E8;
+  --chip:#EEF0F8; --shadow:0 10px 30px rgba(20,24,60,.08); --r:20px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){ --bg:#0B0E1A; --card:#141A2C; --ink:#EEF1FA; --muted:#97A0B8; --line:#232B44; --chip:#1C2338; --good-soft:#0F2E25; --warn-soft:#33200F; --shadow:0 10px 30px rgba(0,0,0,.35); }
+}
+:root[data-theme="dark"]{ --bg:#0B0E1A; --card:#141A2C; --ink:#EEF1FA; --muted:#97A0B8; --line:#232B44; --chip:#1C2338; --good-soft:#0F2E25; --warn-soft:#33200F; --shadow:0 10px 30px rgba(0,0,0,.35); }
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 120px}
+header{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em}
+.brand img{height:36px;width:auto;object-fit:contain}
+.theme{position:relative;width:72px;height:38px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:0 9px;font-size:16px;box-shadow:var(--shadow)}
+.theme i{position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;background:var(--brand);transition:transform .25s;opacity:.18}
+:root[data-theme="dark"] .theme i{transform:translateX(34px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .theme i{transform:translateX(34px)}}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;font-size:17px}
+.date{font-size:12px;color:var(--muted);margin:-6px 2px 14px}
+
+.hero{background:radial-gradient(circle at calc(100% + 20px) -20px,rgba(255,255,255,.10) 0 100px,transparent 101px),radial-gradient(120% 140% at 100% 0%,#38BDF8 0%,#0B6BCB 50%,#0B2A5B 100%);color:#fff;border-radius:26px;padding:22px 20px 20px;box-shadow:0 18px 40px rgba(11,107,203,.35);position:relative;z-index:3}
+.hero h1{margin:0 0 4px;font-size:25px;line-height:1.15;letter-spacing:-.03em}
+.hero p{margin:0 0 16px;opacity:.85;font-size:14px}
+.search{position:relative;z-index:2}
+.search input{width:100%;border:0;border-radius:16px;padding:15px 16px 15px 46px;font:inherit;font-size:16px;background:#fff;color:#0E1322;outline:none;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.search .ic{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:18px;opacity:.55}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);max-height:60vh;overflow-y:auto;background:var(--card);color:var(--ink);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;display:none;z-index:5;border:1px solid var(--line)}
+.sugg.on{display:block}
+.sugg button{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:13px 16px;cursor:pointer;border-bottom:1px solid var(--line)}
+.sugg button:last-child{border-bottom:0}
+.sugg button:hover,.sugg button.act{background:var(--chip)}
+.sugg small{color:var(--muted)}
+.mode{display:flex;gap:6px;margin-top:14px;background:rgba(255,255,255,.14);padding:4px;border-radius:14px;position:relative;z-index:1}
+.mode button{flex:1;border:0;border-radius:11px;padding:9px 6px;font:inherit;font-size:13px;font-weight:700;color:#fff;background:transparent;cursor:pointer;transition:.2s}
+.mode button[aria-pressed="true"]{background:#fff;color:#0B2A5B}
+
+h2{font-size:15px;margin:24px 4px 10px;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:center}
+h2 small{font-weight:600;color:var(--muted);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:transform .15s, background .2s}
+.chip:active{transform:scale(.95)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.chip .plus{opacity:.6;margin-right:4px}
+
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line)}
+.result{padding:18px;margin-top:18px;animation:pop .35s ease}
+@keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.result .lbl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.result .win{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 0 2px}
+.result .win b{font-size:28px;letter-spacing:-.03em}
+.result .win .tot{font-size:26px;font-weight:800;color:var(--good);letter-spacing:-.02em;white-space:nowrap}
+.result .sub{font-size:14px;color:var(--muted)}
+.result .eco{margin-top:10px;font-size:14px;background:var(--good-soft);color:var(--good);padding:9px 12px;border-radius:12px;font-weight:600}
+.result .miss{margin-top:10px;font-size:13px;background:var(--warn-soft);color:var(--warn);padding:8px 12px;border-radius:12px}
+.club{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;font-weight:600}
+.sw{width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;border:0;cursor:pointer;transition:.2s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:.2s}
+.sw[aria-pressed="true"]{background:var(--good)}
+.sw[aria-pressed="true"]:after{left:21px}
+
+.alts{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.alt{flex:0 0 auto;min-width:150px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;text-align:left;font:inherit;color:inherit;transition:.2s}
+.alt.on{border-color:var(--brand);box-shadow:0 0 0 3px rgba(11,107,203,.15)}
+.alt b{display:block;font-size:14px}
+.alt span{font-size:12px;color:var(--muted)}
+.alt .v{font-size:17px;font-weight:800;margin-top:4px;display:block}
+
+.items{padding:4px 0}
+.it{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line);animation:pop .25s ease}
+.it:last-child{border-bottom:0}
+.it .em{width:38px;height:38px;border-radius:12px;background:var(--chip);display:grid;place-items:center;font-size:19px;flex:0 0 auto}
+.it .mid{flex:1;min-width:0}
+.it .n{font-weight:700;font-size:14.5px}
+.it .b{font-size:12.5px;color:var(--muted);margin-top:1px}
+.it .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:8px;padding:2px 7px;margin-top:5px}
+.tag.best{background:var(--good-soft);color:var(--good)}
+.tag.other{background:var(--warn-soft);color:var(--warn)}
+.tag.none{background:var(--chip);color:var(--muted)}
+.it .p{font-weight:800;font-size:16px;white-space:nowrap;text-align:right}
+.it .p small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+.qs{display:inline-flex;align-items:center;gap:2px;margin-top:6px;background:var(--chip);border-radius:10px;padding:2px}
+.qs button{width:28px;height:28px;border:0;border-radius:8px;background:var(--card);color:var(--brand);font:inherit;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.qs span{min-width:62px;text-align:center;font-size:13px;font-weight:800}
+.it .pu{font-size:11px;color:var(--muted);font-weight:600;text-align:right}
+.it .x{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 2px 4px 6px}
+
+.offers{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.offers::-webkit-scrollbar{display:none}
+.of{flex:0 0 158px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.of .pic{height:96px;border-radius:14px;display:grid;place-items:center;font-size:48px;position:relative}
+.of .off{position:absolute;top:8px;left:8px;background:#E11D48;color:#fff;font-size:11px;font-weight:800;border-radius:8px;padding:2px 7px}
+.of .cl{position:absolute;top:8px;right:8px;background:#FACC15;color:#422006;font-size:10px;font-weight:800;border-radius:8px;padding:2px 6px}
+.of .nm{font-size:13px;font-weight:700;margin:9px 2px 2px;line-height:1.25;min-height:33px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.of .bb{font-size:11px;color:var(--brand);font-weight:700;margin:0 2px}
+.of .old{font-size:12px;color:var(--muted);text-decoration:line-through;margin:6px 2px 0}
+.of .pr{font-size:20px;font-weight:800;margin:0 2px;letter-spacing:-.02em}
+.of .st{font-size:12px;font-weight:700;margin:2px 2px 8px;color:var(--muted)}
+.of .add{margin-top:auto;border:0;border-radius:12px;padding:9px;font:inherit;font-weight:800;font-size:13px;background:var(--chip);color:var(--ink);cursor:pointer}
+.of .add.on{background:var(--good);color:#fff}
+.empty{padding:28px 20px;text-align:center;color:var(--muted);font-size:14px}
+.empty .big{font-size:38px;margin-bottom:6px}
+.guia{padding:20px 18px}
+.guia h3{margin:0 0 14px;font-size:17px;font-weight:800;color:var(--ink)}
+.passo{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.passo b.n{flex:0 0 30px;height:30px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#22B8E8,#0B6BCB);color:#fff;font-size:14px}
+.passo div{font-size:14px;color:var(--muted);line-height:1.4}
+.passo div strong{color:var(--ink);display:block;font-size:15px}
+.guia .ok{margin-top:6px;font-size:13px;color:var(--muted);text-align:center}
+.rank{padding:16px 16px 8px}
+.rank h3{margin:0 0 2px;font-size:15px;font-weight:800}
+.rank p{margin:0 0 12px;font-size:12px;color:var(--muted)}
+.rk{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:14px;font-weight:700}
+.rk span.nm{flex:0 0 96px}
+.rk .rb{flex:1;height:10px;border-radius:99px;background:var(--chip);overflow:hidden}
+.rk .rb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22B8E8,#0B6BCB)}
+.rk.top .rb i{background:linear-gradient(90deg,#34D399,#16A34A)}
+.rk b{flex:0 0 28px;text-align:right}
+
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,var(--bg) 35%);z-index:10}
+.bar .in{max-width:520px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;border:0;border-radius:16px;padding:15px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.wa{background:#25D366;color:#fff;box-shadow:0 10px 24px rgba(37,211,102,.35)}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);flex:0 0 auto;padding:15px 16px}
+.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin:26px 10px 0;line-height:1.5}
+.foot a{color:var(--brand);font-weight:700;text-decoration:none}
+.allbtn{width:100%;margin-top:24px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:16px 18px;font:inherit;font-weight:800;font-size:15px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;box-shadow:var(--shadow)}
+.allbtn span{color:var(--brand);font-size:18px}
+.view{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:30;animation:slide .25s ease}
+@keyframes slide{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.back{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 12px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.sep{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:14px 16px 4px}
+.it .old{display:block;font-size:11px;color:var(--muted);text-decoration:line-through;font-weight:600}
+.it .clb{display:block;font-size:11px;color:var(--good);font-weight:800}
+.done{width:100%;margin-top:12px;border:0;border-radius:14px;padding:14px;font:inherit;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(135deg,#22B8E8,#0B6BCB);box-shadow:0 10px 22px rgba(11,107,203,.30);cursor:pointer}
+.party{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(6,18,40,.55);backdrop-filter:blur(3px);animation:fade .25s ease}
+.party[hidden]{display:none!important}
+.party canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pbox{position:relative;width:min(340px,86vw);background:var(--card);color:var(--ink);border-radius:26px;padding:26px 22px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.pbox .e{font-size:54px;line-height:1}
+.pbox h3{margin:10px 0 4px;font-size:24px;font-weight:800}
+.pbox .k{color:var(--muted);font-size:14px}
+.pbox .big{font-size:40px;font-weight:800;color:var(--good);margin:6px 0 2px;letter-spacing:-.5px}
+.pbox .s{font-size:13px;color:var(--muted);margin-top:10px}
+.pbox button{margin-top:18px;width:100%;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:800;font-size:15px;background:var(--brand);color:#fff;cursor:pointer}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.bhint{font-size:13px;color:var(--muted);margin:0;padding:14px 16px 4px}
+.tag.eco2{background:var(--good-soft);color:var(--good);font-weight:600}
+.plus{border:0;width:34px;height:34px;border-radius:11px;background:var(--chip);color:var(--brand);font-size:20px;font-weight:800;cursor:pointer;flex:0 0 auto}
+.plus.on{background:var(--good);color:#fff;font-size:15px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:20}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><img src="data:image/webp;base64,UklGRiAiAABXRUJQVlA4WAoAAAAQAAAAfwAAaAAAQUxQSHwMAAABsLZt2yFJ8qju53kjq9rm2LZt27Zt214PusdctkarsbFj21bP9rQq3vd57g8VFRkRUxExAWi+YvE//mJ/3QUBJQXY9IJzL9wQGXr/DLv9Qjr5J2hPogOnGMm0O0KvF7AkGclk3BZZDy25ginG3LkbQi8nof+TTCQZfUpPKsOnm5M0nz1P0CbIryjgdCZ2d06bE1oQsD6d3SNvQqsBAv3VBCzbFb2A5CI9ZPiDxQJPM7dBVpcIBPIrkazfUzQWuv88ugfF8vQCGt/so1KPKHZ9eDeF/CoyXMbI4sSLkKFQdOCnbgVMvD8L9Sj2+IXpfIH8CgK2yaMXuX0/SqUIiqVpXsDIPZDVodhxKqPzfIU0TkL/L2ksNq6NgJ4DLmcs8jRjbmh1iq1+pNETzxdI0wJuY2Rx4jhkKNvCRMYCJt7dGaQqxWbfMZF048UZpFkBG+aJxcnea4mUCrrEV2YFjNwHWUWKdb9mYnc3XtESaZKEzvdoRW5cGwHlWziMeZHHaQtBK1Gs9jkTi914KSANCriLkcWJE6FoU0Ln124FTJzU2ZIKFCt/xsSePfkJQZuj2CQlLzL7eZRIOwhYsSfmPABZe4pVPmNi2cQfhos0RbTPtzQWJ26DgPYV4y0WeT51TWg7ilU+Z2JZ44ydoGhqwJ2MLE6cgIAKRfElUwET32mFNhSrfMbEssaZe6K5ig2YWJz4SodKFVBZrcu8gF08HFkpxXKfMrGscfb+EGmKaOeXbkUeZ6+JgGoVN3os8vTDKqIlFGOeYWJZ4+xDoIKmBlzPyOLIKxFQsWT4lFZA43tQ6UEx7L9MLGucfTBE0NSAdZm8KPGNPkGqgmK9mckLGHktQpFi2L+YWNY4c1+IoKkqI6a6sdBTvg4Cqg+4nbHIk6+M0E0x9H4mljXO2h8iaGyGO5hYHHk7AmrUMNd0WgEt/ThMBAgYdh8TyzpnHQgVNDbDtkwsNn7cEaQOKDaeHr2I+ToIUIy4n4ll3fNDoWiuyrzfJ+sh5ptDUW+GcYzdIt9aCoBirgeYWNYZj4dIgzKZwsTiyFsRULO0Ol+ikZFvjYJCsfyjTCzrHk+ECJqbYVcmFhvf7hekLijWnxkZ+dZIZBCs9CETyzrTiRBBc1Xn/Ma8yGPXRgioP8MenMW3RiJAMfZp5izrTMdBBO2KqKqKigpEVQUiooUduI2JxYlXIUAKtayIaM8iItrR7wW+PgoBigXuZWJZ93gYRABI9x4Ete7MxGLzVwcIGrrBg6MQoBg0gYll3e0oiGgrE3TPggAQYOwKq62+/mZrbr3aZjtuut4qq2y80w6bb7P2yssvtvA8639n3oP7lwfttMvuu+66/aY7bLvmqqutuupqq66y0tJzDB8+ct4lFlxwiYXmnXvM8MGDBw8d1QIgUPS7lclLJZ4OFQWAzr59OgBAIVjy6pd+mD4j+nROd9qsn6bmpHH6j99/8v5bU1l117TpM2bOnDHj/19/88Xn385k9zT7xy8+/PDDT756ZXHNoBhwG5OzbOS4oMiw0Q033PfSq6+88OhtBwoUK7/NCp09eyl3uruT7qz3zr4qgv63MrF05H9HQgI2mMWSjy2CYQ8wmrs7nU7S3Z0k3d3MnFV7u0Xubpbz8X4QQd8bmFg68qExkICFZ7IrJjOzFCNfGrBPbs7eNPKpwRBB5zVMLJ346JxQxbCXmFiyi2dcT2Nvmvi/oVBBx9U0LxX5yFzQgCFPMLFs8lv/wdSbJP5vFIKg79VMLB35+NxQxeAnGFnaOOEGt6aZ1xD5zggERf9xTCwd+cCcUMUcTzKyfPRr9kvmjTKSVlniR/MiKIbewuSlEv/WHxIw4nVGtplzn+H3MpqZNyXR//A1U0WRH8+DoBh2B5OzbOS9HVDBoCcYWTLFmHI+F7D6q2yw8eOjsdrdjJVEfjwPMsGQ25icZSPv7oQiG/ogE9t+fqwK5jnpgZdf/JreAHf+fRkRzD2F0duLfGYeBMHAW5mcZSMnZVB04FzmLOn+zN33TNy1HxQCZJ2tLae61+bGy/pARGTInaS34YmnKlTQ91omZ9nEf2RQtLDWt5FlI9dDdwEgADDiRVptib8XqEIFA4/7mVbKc54BVUH2eyZn2ch7O6DIsNZ0ehnzD8a2WlkQFIoqLmeqK3FCB1QBqAp2nJq8TM4z0BKBXM7kLJv46DAoWljrFyaWTXwGAaUDjqkt8oHBEMVi/zkdooJLmZeIPAOZiMrFTM6yic/OC0EH1vqFxjZukjYUO3W51xL5/PyQgCXfJs8AVAbcztyLcp6BDBJwJpOzbOKLi0AQsNY0Gtvw7dCGYIUvaHVEvrAYNGD+l5gnXiAI6HcH6d1yXokWRHGIm7Ns4huLQURx1jQa2+GG7c35Wi2JLywUVDHfU0z0xMs6EDDwgmk0MvLloUEEckRyZ9nEd5aHSsB1pLFN46djoO3o1XUkvrAARLHwM0wkPfF3nVBgt2n0xDdHQwStS6I7y0a+ugxUAm5g7mw38TEEtBlwLFNliS8sAFUs9hwTu7vxd32hgj2mJ74+F4Igu5zuLJv4v0WgEjCeke0n3ihtKfYyr8r4v/mhgoWeY2KxG3+bQRX78JPRCIBeTnOWTfzfAlDJcDUjK9kAFazxNa0a82fngwrmepiRPXvipQEqOHQNBEjnxTRn2cQXFoCK4kpGVrN6e4J536zIfdY6CAg4iV0s68aLBSKAiOBImrNs4v8WhIriaiZWaXxxgEp74baKaP7ASIhg4ReYytATzxNIUFFs8pU5yya+uhBUAu5gZKWJ/0aGtgUnMVVD40PDIIJl32IqQzdeoCKiWOszOssmvr8EVALuYBcr8qMR2gvYPVlFjLy+H0Sx5KtMZeiJF0IDVvqQxrLGH9dAkIA7mbNi40pVKFb+gl4RE6/qK6JY+k1aGXriGcDK7zOxrHHqxggScCdzVuz+0yLQ9gTzvE6ryo2/FWjASh/RytCNp673IRPLuucHQDXDrcxZdeS9CKgiG18d3Xh5p4hit9ytDN35M41l3fPDoBrwB+asYbJkFUBxWA104zV9VBQH525luhvLmscjIBJwBSOrN98XoYqA7XKvjm68DCqCw5JbOWdZ83Q0RBXnM7EOrgCtQrHMB7Tq6CltigyCQ5J7qdLu6UiIBhzO5DW4fzNnNYLhjzHVQPOfV5QMikOSWzXudhREFDt1JWeNkZMQUKngTFodNH4xGBkUBxutCnc/BiKhY8+Zbqznz5JVE7B7TUz81yIIEBz0I709dz8SoqJHddFYq/m2CNUo1v8/vRYmfrUcAhRbz3Brx5gOAVRwaJcb63UuBq1GsNBrtHoY+fWSUAiOcLdy5vFgqAgO7nJjvc6PR0KqGvIoU01M/HJOqAiOMfcyZukgZKI4sIvGmiP/hgwVC06j1cXI2zoziOA4c+/JzY+GIsM+s91Z3++lVVXAdvTaGPkkVERwopkXufkpEAnYa5Yba3euCK1Kseo39NqYczyCiOAsmndz59kiErD9bBqbOH91gjmeZaqPkeOQiUg4j+akm5+TQYF9umis3/hcP5GqIPJ7WgOYcxwyEYRLaO7GswJUsF8XjQ2MvBktVK7Yh94E5hyPTAQdlzMZz8mggkNyGpuYeAmy6gLWmsVm5hyHTAStS8jTFCo4oIvOZvqS0OoUC71BawRzjkcmAhy5P6CC/XIamzpPHYIBU5iawZzjkYkAEFHs00VjMxMf7hSpDoIT3RvCnOOQCVRFsVcXjQ2N/CNaqFGxNZub8zq0BKLYbRaNTU08B1k9y35DbwpzXgtVxY4zaWyuzQepQzDmSabGMPI/g4EdZtDY4FnD64FkV9Oaw5zjBu44g8bmJv5VFPVgbzY68t2faWxwzt+jVY9ijWbRSGeTjQchq2uRD2hNojmb7MxHQ+oRDP0XU6Ma7pwxtC4IzqH3Xol3iaK2zdmL57wUrboUy8+i91rmuyHUN+/LtN7K2TUaUpdg4N2MvdfnfeuD4Dj33iryTwioXbEG6b3W0Wg1YYF3ab2TM58XWp9gwESPvZP5uy1IfRDs7ea9Us6zkKERI1+l9UZuv8wNbQJEd5+RvBfKeRYCmgG9jnnvE/mSqDQDglF3M3nv4jk/nU8UTRWMnEQm7z08ke8sAEVzFcPO+omkpWQ9J7NU0lKy4hQbSNJvGIqAJguw8e3fRfaW3/11DUDRbBF0rnvkDX+bcPc99/3z/nvvvffuyVOmTJ48ecKEv/99wqTJd0+eOOWeu++57593X3fBhRfUfP4FOwwGVFA1VlA4IH4VAABwTgCdASqAAGkAPikOhUIhhibfsQYAoS2AGWvl8JH1T8hPxm+Taof0n71/2X9ivi54aRjPXH3y/nfcj79PUT+fv+h7gX6h/8r/BdaXzAfzX/M/tp7qv+3/ar3OftB7Af83/y3rK+qD+4fsF/zH+4emh+23wYf1b/ZfuB8Bn83/v3/r9gD0APQA7GH+c+hzwc+4/jx+3vsb41PEvsT/X/+tv4+ab64/dv7P+2P9h/b72pPFn1I+od+Lfyf++fln+a3uP/Rjv47GegF7c/Nv8H+X3+H9I7+i9C/rZ/jfcA/j38o/w/5b/3r///RP+D/1/kBfOP8/9s30Afxn+cf5H/G/4P/bf5T///Nx/tf5b8vfcB+cf2r/af4z9wv8F///wE/i/8n/wX9h/yX/F/uv///5/3AetT9ffYa/T75/3i5HSlBt9mpGGeWQ0vr4knfejxqUA0w44s+GAJGdtR4aZ5t/G+Z+pcYRVlrTsA4Qwv7xEFDKzh2QC3p/Gc/9/pPsfjbKsLhGAshNUrIpCVL3olJXP+vTHuZpqAf+qArGCSDwVwCd0ae4W11Y1+3QyHZKodg4Vd9Me2AlxDjMaIVVueNlKtSEO/6BvRXaPYmxTohS6n5CgDbJI6yXVVDufdpcPycbPtbAeBTkfDMKCYHTUGqWrntTAIKmzcsQWojuNhdR4ZdWijA3fSVfQr0MzWHVwKNpgdSULbyL9t0TWeBXTBhl7YHJfq4sHxn31+RbB4oXbq7BAl7qFYB+uP/ILIjOgoVx8VAEHTO1SYUzGTjqB/S3ufQKoMNw7piyemHDsB6Fn8vOAT/VGCOmWHtadYkE1u6bLaVJBqZYPvcrUgAA/v+rUIedg6HHhe/zekx+C/rU/+drqiSPzpWjbVe6//lr3VmSxzjYwUvi97zNP13/Ag1GkotB91RfQlx6zuHXNIlV5Qd0uEJVoE4A2NW+gNLpP1HIsfnwWs3sEdUuyW5+nTtMza6nuZk/3ryBvwhCr0SD+0JOudbLpa6vMDFxf/W5GRFmy1IUEurFNEt/mC0LHhLbwDi7zM5+h56KO4LKlSNBCr9GlAlit/tQCUxnW/2O8FLzxhYzQqi/Qo/5aJUJFovrOWfBY10iF93T+HYEfAvL1HxiF49eLc3a8+cfNDYxtCHytpmJU8ohTQ/+b/BN1sDKVdufnUySeECIUqgJ/OAYXH/L+qmxE0UUY4Mjir4z80u5CPLcXWoV9MqzUGzizjDRZVrf+rGgzYgRQ40YVUJZIk4PTSYDsUQm/MYUgeHLNxo8we8/EirnT6BAIAmM2/oS0PldJX1lD5eUND6OfkkFwhlUJ4ajbNEKExvBcoKoK/jQo6H0Bsm3hOfHnIiRL6gZb3wYvk9Cj0YFyDZ++u5JitaXACTFhQKCLi6hnqQ6F1VTmy+VzhIzkesujGTl/gxU+Phf/aEdQU44P21Ju9NCI4I5rz3c5s7fn9yvVNefMMD61P19n7YlvaU42YVj9j2F7+iXWhoEz9DV4x77DIRogJf6zPkm+G4346V25SPNMAtwLKdxDy8yQJvQb+IkkHnpjZ7qfziI1IaQsl6Wp74E2XnNcAWQR0eCH+j7M30LoUG8yG+xQszWrdrpx5BE9x3Ntwi17Uaq/7m9Y0k+Idop2Fkf1l2C8Dfh4PB/18Aei/S4AJV8f0A1HF4vF+gDI7mbpvnCUsM0pNcqf9q9V69CROkjVLDWa6AVnpU7X7EHl5tt67NHqNi+bZkVvz2N8EEHH4aPBnqcCzmvOn2+zGqvDaCtug5fKZ2jbDFHhP/H39OZRIVHaWlxeOYB9SNZhJsUPlM1W/FmP6ZxQVqM0YOmHvc7IifpYY1807edz48Z6GcUIsq1MhvyL/rdSHUR2pkiikNO89djf8Pv4C/Llmel541twvsb1Ivk9a5buBj+mko4v0D3mT6pdOm1d+aanEBaipEEY6B+/0ODCUnULIzrYSpnfXXH4FQ6YcVBXHopKBHqEmRCxrsxgO8WmCUooaCajA1yWyygn4Na9gzyd+OoVVjrAL/Jz19G/x4Gweh5ZbPbYNN8OANg+DqbwQLZdRkZOlkJJqyaIjAwDkH+rVYJU3cw2FvSyi5kSG0EFVet/rIZKbNilh0U2INS023LkmpIF5a+xEWlRfM/kxyKhECp+R0qRl/4lkZ2kq1OUqK2hg9ZJR74f3fcq52jEfE+CaZFP5VPbs8t8baPexbuP36+2dF41NQjFvWhBJ3OLYi8gl/dvl9AbuQKMDZjcdSwFnZxHlu2lT9jBifx7UOYMHm3ZoatPC2w60e8brNJWBz3j6VfQdMKAU4O5WyvgNJjeSMPCvJaEvXOaHbvRUZ7VVZPCokWFyQToDZXZOP7CEHx4XMk21woNZcPjK1AvNMGAXCTAaRABk5bKQm6aBJhHFpJ7Mngd2HeCYDJJiffnHCJQYl5r3XdpHW0bAzaknzhaxo7Ne6wmmMn1vpIEtAHASosHONkftn/Sywqfp1P2fhP3zfDDS3xhNYjxJNVMVadxykduFSXPOoYzP9Iwkq+49rcfgsI2zevYYA2v4e/08UoRF/ffkP003G8Ss6b7W5Q6wqiMcRABCd9X/mR6nDKHHE69FvtngvDnsKfLYfUnfjkw8kjZDnUamjAcAx5eiSczv+4cfEO6KmC+tk/oHxHiZhv+alKE2/c/FAJp9Uqw1lxEF4YMva/4QzlrcMOWNkTO8FpkoIXccs0ZGMrnhSO13lf7Lr91WlqD8vRz8lEZjjNRGEywGFmGBqZXWL8kd4JXYa4gvMDfbwan9l8wuo5jitHuA8AajqnLodFYQ2r3W/nAj5wPwizXMvVT37xJ375Jpquqn/4anx37DXIB+T3xqzwLyIC0C4RFxURWnnz3aZH9vqy7SgYmccTO+Lr3g6DMWLK8ryMu6tD5JnS2JyIvYeFwABkBBnKIvWpqHBlMcT1aZFMHFZ5hxTuE6Q3vJOflEbaFQIdIc316I7ZKmDzrmLdBvwp1SVBApPaSugn+Z6PwCjO+aZ1mifZwU+lETZGkMHCZ9hqE3vEsTIQhIscPjw9hkMBXJ2zHqTf0ENgpQHTvmh+a2n0F7tUo7sxT808IeFdhfmTVjtm6V9LShvgUrNS1TAWjDEn7KAocIFwvX+jztbUo+ZjHz9GA8QLbBcvfxmP0xW/HEsnWRJDmPia+TR7h82Ls84mCRTk0bHH/wzGjZnAj/BuulP8i/I3WDsbFLRWjHMbBj0JVbAaXqIkgVGMx94hl+FoJDqP5WtP+RfIWc6scxLx0meGn4fE3S745kRRMh97GcizvPXGSoP5MnVOKnaVngEM4PBbZ/9kk0bfi5aQULog3tgIJNTb0p/rz5ssJoar9yGzZGoeSgT5wBsHanbUVxhDpqMNOQWCR3wU4E+WBR5Xvr/ipy5u9hGo0ERatJFo+y1yqW9B0vCYas5KGEwAsFIo5u8OImq+MH0uu3khc6ZZ/5Mdk4NJimqkRVPto/ajUoW6eJ2yIQCam6ti/R8g2H8AXuuWrrbUbitKboFPIM4Q09V3NIJCLPfVOZrw95ArtiUeyLkskzW6zpOU/1Z529d2CELiyhlb9NLLy+XEpIdQIwt32NePb6+U/XAiYh3HXvjHY/j7oGE4zpBqW7tIOQT9OubmqtyYtoC/X1hpjqA2Y30BQ+qESCD4QixzGCHFKLUmgm0LWHlv8oxMUGdCuLMXc58qwCsWkmGbnrJHLMFbQ6cIdg2qh/i9iJ1KIoigd21ukOr15qq7kIQhH0Vy46tylyP1VHJ1f07ujPgpixb/1eMIYO76UyYev+1y9Ku/TZfgBXn87fCCsAPoUUnwbw2iC2jNCTCMXcC8LW9ideVhQyYnixvjEwI0iS+j7GO0BJUp8/EarK59n9EYiQzTCjv2q6jPd3HIydV+kip033J0cvHaQlkMW42n7TcjxcEX13QxRJcOfMoxS2ilydjGPkFPedQAzvY39kv/8sCwEag2NxhEIpJoZwTGmy1eUZ7PtL6zsyqF+yWCbsMCK5d58CqtcqfzNIDTzXOx76lujPsOs/cshbe8N5xHWLnpBaLWWblyUhbWie7gdQB6KVj66S7B4dyKKBygJEg6qNMVZwvkMf/zx8mPbJwiBfVjWOLgRmoJDupIqbNrxQVHuhyhTUyB59D0/xzOAuFq6Ku3Mj30ED1cR+UVQD0dhnX+n1bZrBVIWdGERh8t/TkggnEGd+kua6ASN8rQAHzHkIwA+XHzWFCIu5j7RpVh5EAtIqABEIaLaRuwh/N07LhkyXbDY9DfImHnXYZ1rJGjLBr/58qtcrE8j8OWSRw/irFof/miipp5h/4fZtItb7PAo0FrhTArO91/8utwTCGyfbQkycl4z4PjgvQdDBVV5PIBK6cvwNTNkOHiM81ZXYxnGYi+tkaul/YqcN/n9yP3c+sapJEXLf7fSiNwvkB0cZBQoXF+chz6IMaNr/fFZLn0SpjVTs/NI+bxLbYQQqZ5urLrUWU2JNXobXQ20PTNskak42otX8nbIdfgvYJ0np0PeCbdHi9wfv64nHV+94Q9ivKIdptVy65PSnBZRkG8D4qtwUu2wCj7TuIyEgzVx1ccxPuxJntMvlJOMTjz7i64DOrKuuyOIQ7hBK6Y9oiinf8abVNHFmSBDmaesXbMOT3sFMBDJgqC/JxhivSbSoDGGlqKxs7IKjMuvVD6MpDgoxRyKUAHFrKsQai8eDY+TWxBcYOAf2b0Z7QJy39EJgg/icx0LVVTSpC9+g9gz7M82KmXrs7W5HbCOrXQaPEWACzaG1RwCKdZzDmERgppwL57RQ4ToYLvcqJ6wqNr+Gn6htYLk+fiZg31K/0bOetflarNXau2WKBrqpWgJPCmSJxtj3MaqxjG0eTU2pt+5QMBIVqV5FtyvtM6hwPIT4UL0LT9/3P5Bp6uEHYtet+uPQd2mQOUJsyrYkPChQ5hYz9/2Gw7hd14uPqLEWYcmXvQnxMbcNNZlBMqyg1vyIeTcUStKe4fUqqXDQO/JXqrOCPu+q3BCrHQqBEhwrmtmn77w4gS47ZLZlpbkQ/NA+D8pT7mSi9VN3gh3IV7AecN/wD+LJgmlAfZbE867dM7yStMTTAPng6Ah6jyUdPePB3/IuJH+REMAluGCxX60+ctj4zeFyQ9OCqvj4Tutza9ZURCB8STG7zeYKLXtskrS+v4OZvwve+A4tzmKGGyMKx/mazMjOmHAV9b63fkvCudnSdBDwDF0nxH4Gm5dE8jMSAxdRkDXsz9WxoVZmWMEwmccx2oqHoD27OwVb0HSxWUbE+cUqP44KnWErKiFOsdrFDfrDmwd0LYGhYN/XrbdaHKqb4bs2ZZ3iuiFJJQaptwUdRrvAdyazRFVFSnqg3rb1opvh1wyM48lqTR9UqE1RoYFrIRLUU8eL4Kn6d32rAn9Njrr9YmbwvE+wdLd/Xja9VV+BhufY0SF2tOxs9DW4Xj8yOixW/gQ9LEsvNyLhrts3BOF6Fjbrp2YF8uzkqco2NGAEoiHRc5+UhrjttKKMfgJ0eJwg0NKtHoqyCfMnE8XcrmY07/061sIwa57wfRguram869BD9pfDjWm5DtGugXIyDIkZPCP6qT+ZByTelGiqx79CC4BqQTNXLlU3HWgKc782vop+ZFSxuPCd7hH3d5t3c24TzNhfqHXZhF/H0uolIWo32jXyMrNXqxw5yb5hBaADvgPSi6YSYUap/Ieno80iexk5mrs1IKZK4xuZ1rqal7OVBCvV9i31vQ2eZU+XeX9c0mkyNXVECJ2kVlZkQTYqIRZTC9mI4Cc6LK4GBFrIKi7Hq9QrcsIqbFdyufo7ZAI/NY4bVI1Gk7sg2nKLf6Xy815DascH4Luyg3v33t8iNCqIKEUHuk1IXdwl3SMKFK3yN3eFpJuIHZm1LBAE4rMEPaF+QI0gZwGXtMIDDF4FYKW3oh0sMhhtBolV0qGMyp1by0Hk846NeyIiK7jHlP0DLIppyQa57q7hVaQa//8Qr6oVunIm7SCbViHGe9OBj3rYrG31JhD+uCDK6KOGNqsxg9D0jfE+xA/exR7rhNB1Xzt5t5n75ATj9eBwVHggdDtm+ChxpBUtM4OouTBQ0EWIcZ6sdeIYdUROssHakkpKWvxS2zCNVqhnxomRJK2svdC6ctDoNDzGQXBPxNxyaQXxBxPYBZldmxYd3GWphq9e+DtOAQ929VNc7VvV7rFa2wn+aM3vG0f2k9NrZkCSA+sT7iu1yg+jV8qM0d1j9xJ1T/HfFWLsNn3T7MKfObj7xPEFcgD+ra1pR94j6uTOD3r+WTCnlWG2FEGrdq+zatETTNshGi+rDyo8x8icBO0cxA1iAQpzo5ilzCEkqvRvegkOt6HZ3uQ8aSwQZQo+c1AQSR2Jbd/9+5cKizZadgjScQPSnIQNfCCVrRxH1iAQEr7e51r4U62LpY1aRJDbmDQ2cfzIAmKKaejFTtqrIDkmtlnijwRk4zdCrMzlG5oYZlMQ6rmi2pD14BFxmP7AxiPkE+qHOUXcfw0NGOy1qkQ1mPoly37n3XJaVKs5dIk98DFdhLiQZhEx8yheRc2en29pVREYHOLhsDMUu1hhphw8Z05wyTQI1pSdlutigodmaRwBMEnScBYLw3k/L8YeTZhioZ+eIpiMowO2YTlq2c0JdpQ5EHZNFJ8CdAtrvH9dSHf7vwIo9tuoCL/4yYyTgtMAZe51i/N7ydEsTT27vxONuzbvS+tJJiAJfAT3/51AP4l+g9l7sU0dLu3zbcAO4lTv7FoayV0LDqF9Q422GkPEeDbLv5YSubjIf5dgmLaMuBV3dZ04/paG1d1qzHChBWckWRLwlq9G9+JkHIMHtCKodW1Lr796UZElaviucKScikxUsiMfbmsFS7TB2dChTPTEyfXxMd50zRadJzFP3awaDR1wJ/TWUQhIL36WqzwhCMlCwAAs85EZbR2eCYiLyLUPVvIAR2vGNMFB+NxycrKXuC7e0SmU3GslBe4fNQWOZBm8pYv/5o/xrox9gTONKut+DSfXsUZiLM0PwU/+ly2HdQmegGp/KhXQNZQk+pKHhj0LQSf34ml4Q/Y9yNIg1oQB64wS2ur362pMCgZA7hDcRDO02lkm8csi+AA08T29K5C8JAQuKoDjfa9FPD/OkGA0WNL8q7V84cj8RZsnHlVg7o9HcrVdNdgIPBe9hqPpfwx890YdJNAo2bqEacjKszVl3KlrUMLkukXaKNW6Gg2M9M7rN5RwLKuEfpWK+5R4mIbwUGHAsWnorio2fEKWcYKKb9TqCX3srJ3e3+LGEoxgF67Efy5c1+PpCs1zHVvqT89yGtHPf/qN/9uzE7/VuD76AAAAA=" alt="" width="44" height="36"><span>Merca<span style="color:var(--brand)">Certo</span></span></div>
+    
+  </header>
+  <div class="date" id="date"></div>
+
+  <section class="hero">
+    <h1>O que você precisa comprar hoje?</h1>
+    <p>A gente encontra onde sua lista sai mais barata.</p>
+    <div class="search">
+      <span class="ic">🔎</span>
+      <input id="q" type="search" autocomplete="off" placeholder="Ex.: arroz, café, frango…" aria-label="Buscar produto">
+      <div class="sugg" id="sugg" role="listbox"></div>
+    </div>
+    <div class="mode" role="group" aria-label="Onde vai comprar">
+      <button id="mLoja" aria-pressed="true">🛒 Vou à loja</button>
+      <button id="mSite" aria-pressed="false">📱 Peço pelo site</button>
+    </div>
+  </section>
+
+  <div id="res"></div>
+
+  <h2 id="hList" hidden>Sua lista <small id="cnt"></small></h2>
+  <div class="card items" id="list" hidden></div>
+
+  <h2>Ofertas que valem a pena <small>deslize →</small></h2>
+  <div class="offers" id="offers"></div>
+
+  <h2>Mais comprados <small>toque para adicionar</small></h2>
+  <div class="chips" id="chips"></div>
+
+  <button class="allbtn" id="openAll">📰 Ver todas as ofertas do dia <span>→</span></button>
+  <p class="foot">Preços de folhetos e sites de hoje, para Indaiatuba. Ofertas valem enquanto durarem os estoques.</p>
+</div>
+
+<div class="view" id="all" hidden>
+  <div class="wrap">
+    <header><button class="back" id="closeAll">← Voltar</button><div class="brand" style="font-size:16px">Ofertas do dia</div><span style="width:72px"></span></header>
+    <div class="date">Folhetos de hoje · válidos nas lojas</div>
+    <div class="chips" id="fchips"></div>
+    <div class="card items" id="flist" style="margin-top:14px"></div>
+  </div>
+</div>
+
+<div class="bar"><div class="in">
+  <button class="btn ghost" id="clear" aria-label="Limpar lista">🗑</button>
+  <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener" aria-disabled="true">Mandar lista (sem preços)</a>
+</div></div>
+<div class="toast" id="toast"></div>
+<div class="party" id="party" hidden><canvas id="conf"></canvas><div class="pbox" id="pbox"></div></div>
+
+<script>
+var DATA = {"fol": {"cols": ["Cato", "Savegnago", "São Vicente", "Sonda"], "items": [["Arroz branco tipo 1 · 5 kg", [34.9, 28.99], [23.9, 21.9], [26.99, 23.99], null, ["Tio João", "Camil", "Empório São João · limite por cliente", ""], 1, "mercearia"], ["Feijão carioca · 1 kg", [7.99, 7.49], [8.45, 7.45], null, null, ["Capi", "Empório São João", "", ""], 1, "mercearia"], ["Açúcar refinado · 1 kg", null, null, [3.99, 2.99], null, ["", "", "União · limite por cliente", ""], 0, "mercearia"], ["Café torrado e moído · 500 g", [29.9, 22.99], null, null, [19.9, 18.9], ["Pilão", "", "", "Pelé"], 1, "mercearia"], ["Macarrão espaguete · 500 g", [3.79, 3.79], null, null, null, ["Galo", "", "", ""], 0, "mercearia"], ["Molho de tomate · 300 g", [1.29, 1.29], [1.29, 1.29], [5.61, 4.36], null, ["Val", "Tarantella", "Heinz · limite por cliente", ""], 1, "mercearia"], ["Farinha de trigo · 1 kg", [4.95, 4.95], null, [4.99, 3.99], null, ["Renata", "", "Renata · limite por cliente", ""], 1, "mercearia"], ["Leite UHT integral · 1 L", [5.49, 4.59], [5.99, 5.99], null, null, ["Shefa", "Ninho", "", ""], 1, "mercearia"], ["Leite condensado · 395 g", [5.29, 5.29], null, null, null, ["Triangulo Mineiro", "", "", ""], 0, "mercearia"], ["Creme de leite · 200 g", [2.99, 2.99], null, null, null, ["Hércules", "", "", ""], 0, "mercearia"], ["Milho verde em conserva · 170 g", [2.99, 2.99], null, null, null, ["Stella d'Oro", "", "", ""], 0, "mercearia"], ["Maionese · 500 g", [6.54, 6.54], [5.49, 4.95], null, [15.37, 14.09], ["Suavit", "Arisco", "", "Heinz"], 1, "mercearia"], ["Ovos brancos · 12 un", [6.59, 6.59], null, [8.39, 7.19], null, ["MM", "", "Graciana", ""], 1, "mercearia"], ["Arroz branco tipo 1 · 1 kg", null, null, null, [4.89, 3.99], ["", "", "", "Blue Ville"], 0, "mercearia"], ["Batata · 1 kg", [4.59, 3.99], [5.98, 5.98], null, null, ["", "", "", ""], 1, "hortifruti"], ["Alho · 1 kg", null, null, null, [22.9, 22.9], ["", "", "", ""], 0, "hortifruti"], ["Cenoura · 1 kg", [5.59, 5.59], null, null, null, ["", "", "", ""], 0, "hortifruti"], ["Chuchu · 1 kg", [3.29, 2.79], null, null, null, ["", "", "", ""], 0, "hortifruti"], ["Laranja pera · 1 kg", [3.89, 3.29], null, null, [2.99, 2.99], ["", "", "", ""], 1, "hortifruti"], ["Maçã fuji · 1 kg", [8.49, 8.49], null, [8.99, 7.99], [8.99, 8.99], ["", "", "", ""], 1, "hortifruti"], ["Limão taiti · 1 kg", [6.49, 5.49], null, [5.98, 4.98], [3.99, 3.99], ["", "", "", ""], 1, "hortifruti"], ["Melancia · 1 kg", [2.99, 2.99], [1.98, 1.98], [3.99, 2.99], null, ["", "", "", ""], 1, "hortifruti"], ["Mamão formosa · 1 kg", [8.99, 8.99], null, null, null, ["", "", "", ""], 0, "hortifruti"], ["Alcatra · 1 kg", null, null, [64.9, 52.9], [59.99, 59.99], ["", "", "Miolo · limite por cliente", "Friboi"], 1, "acougue"], ["Peito de frango · 1 kg", [18.9, 18.9], null, null, null, ["", "", "", ""], 0, "acougue"], ["Coxa e sobrecoxa de frango · 1 kg", [12.59, 9.99], null, [12.98, 8.98], [10.99, 10.99], ["", "", "Holambra Alimentos", ""], 1, "acougue"], ["Linguiça toscana · 1 kg", null, [17.9, 16.9], [16.9, 14.9], [28.43, 27.84], ["", "Sadia", "Pamplona · limite por cliente", "Perdigão"], 1, "acougue"], ["Bisteca suína · 1 kg", [16.9, 14.9], [14.7, 14.7], [16.98, 14.98], null, ["", "", "limite por cliente", ""], 1, "acougue"], ["Presunto cozido · 1 kg", [23.9, 23.9], [26.9, 26.9], null, null, ["Perdigão", "Sadia", "", ""], 1, "frios"], ["Iogurte natural · 170 g", null, [3.39, 3.39], null, null, ["", "Vigor", "", ""], 0, "frios"], ["Salsicha · 1 kg", [8.99, 8.99], null, [10.9, 9.9], null, ["Seara", "", "Seara", ""], 1, "frios"], ["Pão francês · 1 kg", [12.99, 12.99], [12.9, 12.9], null, null, ["", "", "", ""], 1, "padaria"], ["Pão de forma tradicional · 450 g", [6.46, 6.46], [6.87, 6.87], null, null, ["Pullman", "Bauducco", "", ""], 1, "padaria"], ["Margarina · 500 g", [7.89, 7.89], null, [9.99, 6.99], null, ["Qualy", "", "Becel", ""], 1, "padaria"], ["Requeijão cremoso · 200 g", [8.79, 8.79], [7.99, 7.99], null, null, ["Catupiry", "Vigor", "", ""], 1, "padaria"], ["Suco de fruta · 1,2 L", null, [15.27, 15.27], [12.99, 9.99], null, ["", "Natural One", "Hugo Pietro · exceto algumas lojas", ""], 1, "bebidas"], ["Cerveja lata · 350 ml", [4.19, 3.19], [4.79, 4.79], null, [4.29, 4.29], ["Amstel", "Michelob Ultra", "", "Spaten"], 1, "bebidas"], ["Detergente líquido · 500 ml", [2.39, 2.39], [1.99, 1.99], null, null, ["Minuano", "Minuano", "", ""], 1, "limpeza"], ["Sabão em pó · 2 kg", [23.99, 17.26], null, null, null, ["Assim", "", "", ""], 0, "limpeza"], ["Amaciante · 2 L", null, [8.98, 8.98], null, null, ["", "Ypê", "", ""], 0, "limpeza"], ["Água sanitária · 2 L", null, [6.99, 6.99], null, null, ["", "Ypê", "", ""], 0, "limpeza"], ["Desinfetante · 2 L", null, [14.74, 14.74], [12.99, 9.99], null, ["", "Pinho Sol", "Ypê", ""], 1, "limpeza"], ["Esponja de louça · 4 un", null, [5.99, 5.99], null, null, ["", "Scotch-brite", "", ""], 0, "limpeza"], ["Saco de lixo · 50 un", null, [545.0, 545.0], null, null, ["", "Utilix", "", ""], 0, "limpeza"], ["Sabão líquido · 3 L", null, [29.9, 29.9], null, null, ["", "Tixan", "", ""], 0, "limpeza"], ["Papel higiênico · 12 rolos", [17.9, 17.9], [12.9, 12.9], [20.93, 18.68], null, ["Mili", "Atualle", "Personal · limite por cliente", ""], 1, "higiene"], ["Sabonete em barra · 85 g", [2.99, 1.69], [1.01, 1.01], null, null, ["Francis", "Siene", "", ""], 1, "higiene"], ["Shampoo · 300 ml", null, [12.9, 12.9], null, null, ["", "Seda", "", ""], 0, "higiene"], ["Desodorante aerosol · 150 ml", [13.99, 13.99], [9.9, 9.9], null, null, ["Dove", "Axe", "", ""], 1, "higiene"], ["Absorvente · 16 un", null, [7.45, 7.45], null, null, ["", "Intimus", "", ""], 0, "higiene"], ["Picanha · 1 kg", null, null, null, [99.9, 99.9], ["", "", "", "Friboi"], 0, "churrasco"], ["Linguiça para churrasco · 1 kg", [19.99, 14.89], null, null, null, ["Seara", "", "", ""], 0, "churrasco"], ["Pão de alho · 300 g", null, null, null, [10.72, 10.46], ["", "", "", "Santa Massa"], 0, "churrasco"], ["Farofa pronta · 400 g", [3.79, 3.79], null, [5.39, 4.89], null, ["Kodilar", "", "Kisabor", ""], 1, "churrasco"]], "ids": [1, 2, 5, 6, 8, 9, 11, 13, 14, 15, 20, 21, 23, 85, 44, 46, 47, 49, 52, 53, 55, 56, 82, 37, 39, 40, 41, 42, 30, 32, 33, 24, 25, 26, 28, 58, 60, 61, 62, 63, 64, 65, 66, 67, 89, 69, 70, 72, 73, 74, 76, 77, 79, 80]}, "site": {"cols": ["Covabra", "São Vicente", "Pague Menos"], "items": [["Arroz branco tipo 1 · 5 kg", [16.99, 16.99], [17.89, 15.89], [24.89, 24.89], ["Oliron", "Sao Pedro", "Namorado"], 1, "mercearia"], ["Feijão carioca · 1 kg", [6.79, 6.79], [7.99, 5.99], [8.19, 8.19], ["Gaspar", "Puro e Nobre", "Mestre Juca"], 1, "mercearia"], ["Feijão preto · 1 kg", [5.99, 5.99], [7.99, 7.99], [7.29, 7.29], ["Camil", "Camil", "Picinin"], 1, "mercearia"], ["Óleo de soja · 900 ml", [7.99, 7.99], [7.89, 7.89], [7.99, 7.99], ["Liza", "Cocamar", "Vila Velha"], 1, "mercearia"], ["Açúcar refinado · 1 kg", [3.39, 3.39], [3.79, 3.79], [3.79, 3.79], ["Da Barra", "Guarani", "Purinha"], 1, "mercearia"], ["Café torrado e moído · 500 g", [19.9, 19.9], [22.9, 22.9], [18.99, 18.99], ["3 Corações", "Brasileiro", "Moraes"], 1, "mercearia"], ["Sal refinado · 1 kg", [3.09, 3.09], [2.35, 2.35], [2.29, 2.29], ["Lebre", "Miramar", "Uni Sabor"], 1, "mercearia"], ["Macarrão espaguete · 500 g", [2.99, 2.99], [3.29, 3.29], [3.29, 3.29], ["Camil", "Dona Benta", "Camil"], 1, "mercearia"], ["Molho de tomate · 300 g", [1.99, 1.99], [1.89, 1.89], [1.69, 1.69], ["Fugini", "Predilecta", "Tchetto"], 1, "mercearia"], ["Extrato de tomate · 300 g", [2.99, 2.99], [3.29, 3.29], [3.69, 3.69], ["Fugini", "Fugini", "Fugini"], 1, "mercearia"], ["Farinha de trigo · 1 kg", [3.59, 3.59], [3.39, 3.39], [3.49, 3.49], ["Globo", "Nonita", "Globo"], 1, "mercearia"], ["Farinha de mandioca · 1 kg", [8.19, 8.19], [10.99, 10.99], [10.59, 10.59], ["Amafil", "Deusa", "Angélica"], 1, "mercearia"], ["Leite UHT integral · 1 L", [4.69, 4.69], [5.65, 5.65], [5.19, 5.19], ["Jussara", "Piracanjuba", "Tirol"], 1, "mercearia"], ["Leite condensado · 395 g", [8.99, 8.99], [9.34, 9.34], [7.29, 7.29], ["Piracanjuba", "Moça", "Piracanjuba"], 1, "mercearia"], ["Creme de leite · 200 g", [3.59, 3.59], [3.29, 3.29], [3.29, 3.29], ["Shefa", "Piracanjuba", "Italac"], 1, "mercearia"], ["Achocolatado em pó · 400 g", [8.56, 8.56], [10.66, 10.66], [6.49, 6.49], ["3 Corações", "Toddy", "Italac"], 1, "mercearia"], ["Biscoito cream cracker · 360 g", [4.89, 4.89], [5.73, 5.73], [5.7, 5.7], ["Renata", "Triunfo", "Renata"], 1, "mercearia"], ["Biscoito recheado · 130 g", [1.85, 1.85], [3.19, 3.19], [2.49, 2.49], ["Panco", "Passatempo", "Adria"], 1, "mercearia"], ["Sardinha em lata · 125 g", [6.39, 6.39], null, [6.29, 6.29], ["Pescador", "", "Gomes da Costa"], 0, "mercearia"], ["Milho verde em conserva · 170 g", [2.99, 2.99], [3.79, 3.79], [3.49, 3.49], ["Quero", "Stella d'Oro", "Quero"], 1, "mercearia"], ["Maionese · 500 g", [5.98, 5.98], [13.99, 13.99], [5.99, 5.99], ["Liza", "Hellmann's", "Vigor"], 1, "mercearia"], ["Vinagre de álcool · 850 ml", [3.96, 3.96], null, [4.52, 4.52], ["Toscano", "", "Toscano"], 0, "mercearia"], ["Ovos brancos · 12 un", [8.03, 8.03], [8.79, 8.79], [8.39, 8.39], ["Jovanil", "Mantiqueira", "Mantiqueira"], 1, "mercearia"], ["Arroz branco tipo 1 · 1 kg", [4.99, 4.99], null, [5.79, 5.79], ["Camil", "", "Picinin"], 0, "mercearia"], ["Leite em pó integral · 400 g", [15.49, 15.49], [22.73, 22.73], [12.69, 12.69], ["Italac", "Ninho", "Itambé"], 1, "mercearia"], ["Tomate carmem (salada) · 1 kg", null, [18.9, 18.9], null, ["", "", ""], 0, "hortifruti"], ["Batata · 1 kg", [6.25, 6.25], [7.99, 7.99], [5.0, 5.0], ["", "", ""], 1, "hortifruti"], ["Cebola · 1 kg", [10.69, 10.69], [10.9, 10.9], [7.99, 7.99], ["", "", ""], 1, "hortifruti"], ["Alho · 1 kg", [29.86, 29.86], [29.8, 29.8], [19.9, 19.9], ["", "", ""], 1, "hortifruti"], ["Cenoura · 1 kg", [7.18, 7.18], [5.9, 5.9], null, ["", "", ""], 0, "hortifruti"], ["Alface crespa/lisa · 1 un", [5.39, 5.39], null, null, ["", "", ""], 0, "hortifruti"], ["Chuchu · 1 kg", [2.99, 2.99], [5.99, 5.99], [4.98, 4.98], ["", "", ""], 1, "hortifruti"], ["Abobrinha · 1 kg", [6.99, 6.99], [11.96, 11.96], [9.94, 9.94], ["", "Hortmix", ""], 1, "hortifruti"], ["Banana prata · 1 kg", [11.56, 11.56], [9.79, 9.79], null, ["", "", ""], 0, "hortifruti"], ["Laranja pera · 1 kg", [1.96, 1.96], [3.98, 3.98], [5.33, 5.33], ["", "", ""], 1, "hortifruti"], ["Maçã fuji · 1 kg", [15.17, 15.17], [8.99, 7.99], [12.93, 12.93], ["", "", ""], 1, "hortifruti"], ["Mamão papaya · 1 kg", [13.39, 13.39], null, null, ["", "", ""], 0, "hortifruti"], ["Limão taiti · 1 kg", null, [5.98, 4.98], [3.95, 3.95], ["", "", ""], 0, "hortifruti"], ["Melancia · 1 kg", [1.99, 1.99], [3.99, 2.99], [6.99, 6.99], ["", "", ""], 1, "hortifruti"], ["Tomate italiano · 1 kg", [17.68, 17.68], [19.98, 19.98], null, ["", "", ""], 0, "hortifruti"], ["Mamão formosa · 1 kg", [8.88, 8.88], [12.75, 12.75], [9.99, 9.99], ["", "", ""], 1, "hortifruti"], ["Maçã gala · 1 kg", [13.37, 13.37], [13.8, 13.8], [12.93, 12.93], ["", "", ""], 1, "hortifruti"], ["Alface americana · 1 un", [7.19, 7.19], null, null, ["", "", ""], 0, "hortifruti"], ["Mandioca · 1 kg", [9.79, 9.79], [3.89, 3.89], [3.99, 3.99], ["Ouro da Terra", "", ""], 1, "hortifruti"], ["Carne moída (patinho) · 1 kg", [58.97, 58.97], [54.9, 54.9], null, ["", "Swift", ""], 0, "acougue"], ["Acém · 1 kg", [38.98, 38.98], [45.9, 45.9], [39.99, 39.99], ["", "", ""], 1, "acougue"], ["Contrafilé · 1 kg", null, null, [49.99, 49.99], ["", "", ""], 0, "acougue"], ["Alcatra · 1 kg", [69.38, 69.38], [62.9, 62.9], [64.99, 64.99], ["Miolo", "Swift", ""], 1, "acougue"], ["Frango inteiro · 1 kg", [11.59, 11.59], [8.9, 8.9], [8.99, 8.99], ["", "Swift", ""], 1, "acougue"], ["Peito de frango · 1 kg", [22.39, 22.39], [19.98, 19.98], [18.99, 18.99], ["Seara", "", ""], 1, "acougue"], ["Coxa e sobrecoxa de frango · 1 kg", [17.89, 17.89], [12.98, 8.98], [10.99, 10.99], ["Seara", "", ""], 1, "acougue"], ["Linguiça toscana · 1 kg", [20.79, 20.79], [16.9, 14.9], [21.58, 21.58], ["Seara", "Pamplona", "Seara"], 1, "acougue"], ["Bisteca suína · 1 kg", null, [16.98, 14.98], [16.99, 16.99], ["", "", ""], 0, "acougue"], ["Queijo muçarela · 1 kg", [48.38, 48.38], [44.9, 44.9], [48.69, 48.69], ["Porto Alegre", "Monte Castelo", "Tirolez"], 1, "frios"], ["Presunto cozido · 1 kg", null, [28.9, 28.9], [30.45, 30.45], ["", "Perdigão", "Perdigão"], 0, "frios"], ["Mortadela · 1 kg", [14.59, 14.59], [10.99, 10.99], [11.99, 11.99], ["Perdigão", "Confiança", "Confiança"], 1, "frios"], ["Iogurte natural · 170 g", [3.81, 3.81], [3.39, 3.39], [2.69, 2.69], ["Batavo", "Frutap", "Serramar"], 1, "frios"], ["Salsicha · 1 kg", [9.88, 9.88], [10.9, 9.9], [10.98, 10.98], ["Seara", "Seara", "Seara"], 1, "frios"], ["Pão francês · 1 kg", [15.76, 15.76], [17.9, 17.9], null, ["", "", ""], 0, "padaria"], ["Pão de forma tradicional · 450 g", [7.19, 7.19], [6.74, 6.74], [8.88, 8.88], ["Seven Boys", "Kim", "Visconti"], 1, "padaria"], ["Margarina · 500 g", [6.39, 6.39], [6.29, 6.29], [6.99, 6.99], ["Claybom", "Claybom", "Becel"], 1, "padaria"], ["Manteiga · 200 g", [11.19, 11.19], [10.49, 10.49], [10.49, 10.49], ["Batavo", "Sol Brilhante", "Italac"], 1, "padaria"], ["Requeijão cremoso · 200 g", [7.99, 7.99], [14.95, 14.95], [7.29, 7.29], ["Tirolez", "Catupiry", "Itambé"], 1, "padaria"], ["Refrigerante cola · 2 L", [11.79, 11.79], [12.49, 12.49], [11.99, 11.99], ["Coca-Cola", "Coca-Cola", "Coca-Cola"], 1, "bebidas"], ["Suco de fruta · 1,2 L", null, [11.39, 11.39], [7.19, 7.19], ["", "Del Valle", "Del Valle"], 0, "bebidas"], ["Água mineral · 1,5 L", [2.79, 2.79], [3.09, 3.09], [3.59, 3.59], ["Ecoleve", "Pureza Vital", "Minalba"], 1, "bebidas"], ["Cerveja lata · 350 ml", [2.49, 2.49], null, [2.89, 2.89], ["Lokal", "", "Crystal"], 0, "bebidas"], ["Detergente líquido · 500 ml", [2.79, 2.79], [3.09, 3.09], [2.19, 2.19], ["Ypê", "Ypê", "Minuano"], 1, "limpeza"], ["Sabão em pó · 2 kg", [17.18, 17.18], [22.64, 22.64], [17.49, 17.49], ["Brilhante", "Tixan", "Tixan"], 1, "limpeza"], ["Amaciante · 2 L", [8.69, 8.69], [6.79, 6.79], [6.99, 6.99], ["Amacitel", "Barbarex", "Barbarex"], 1, "limpeza"], ["Água sanitária · 2 L", [5.39, 5.39], [4.99, 4.99], [5.99, 5.99], ["Triex", "Bio-Kriss", "Ypê"], 1, "limpeza"], ["Desinfetante · 2 L", [7.09, 7.09], [11.33, 11.33], [7.59, 7.59], ["Triex", "Uau", "Barbarex"], 1, "limpeza"], ["Esponja de louça · 4 un", [7.99, 7.99], [5.39, 5.39], [5.09, 5.09], ["Ypê", "Brilhus", "Uni Lar"], 1, "limpeza"], ["Saco de lixo · 50 un", [12.49, 12.49], [13.0, 13.0], [15.99, 15.99], ["Embalixo", "Embalixo", "Dover Roll"], 1, "limpeza"], ["Limpador multiuso · 500 ml", [4.69, 4.69], null, [5.69, 5.69], ["Ypê", "", "Ypê"], 0, "limpeza"], ["Sabão líquido · 3 L", [46.69, 46.69], [33.9, 33.9], [24.99, 24.99], ["Omo", "Tixan", "Uni Limp"], 1, "limpeza"], ["Papel higiênico · 12 rolos", [12.95, 12.95], [18.99, 18.99], [18.99, 18.99], ["Duetto", "Personal", "Uni Care"], 1, "higiene"], ["Sabonete em barra · 85 g", [2.69, 2.69], [1.89, 1.69], [2.43, 2.43], ["Palmolive", "Flor de Ype", "Johnson's"], 1, "higiene"], ["Creme dental · 90 g", [5.13, 5.13], [5.13, 5.13], [5.0, 5.0], ["Close Up", "Close Up", "Sorriso"], 1, "higiene"], ["Shampoo · 300 ml", [10.18, 10.18], [26.9, 26.9], [8.56, 8.56], ["Darling", "Clear", "Darling"], 1, "higiene"], ["Desodorante aerosol · 150 ml", [10.55, 10.55], [9.49, 9.49], [9.49, 9.49], ["Axe", "Herbíssimo", "Herbíssimo"], 1, "higiene"], ["Absorvente · 16 un", [8.0, 8.0], [10.95, 10.95], [6.74, 6.74], ["Intimus", "Intimus", "Diana"], 1, "higiene"], ["Fralda descartável · 30 un", [32.04, 32.04], [47.41, 47.41], [26.58, 26.58], ["Personal", "Pampers", "Natural Baby"], 1, "higiene"], ["Sabonete líquido · 250 ml", [12.9, 12.9], [11.99, 11.99], [13.99, 13.99], ["Palmolive", "Lux", "Protex"], 1, "higiene"], ["Picanha · 1 kg", [102.09, 102.09], [57.9, 57.9], [62.99, 62.99], ["Friboi", "Bordon", ""], 1, "churrasco"], ["Linguiça para churrasco · 1 kg", null, [24.14, 24.14], [28.32, 28.32], ["", "Swift", "Sadia"], 0, "churrasco"], ["Carvão · 5 kg", [44.99, 44.99], [40.56, 40.56], [48.32, 48.32], ["Pega Bem", "Jacaré", "Três Barras"], 1, "churrasco"], ["Pão de alho · 300 g", [9.47, 9.47], [11.09, 11.09], [11.49, 11.49], ["Churrascou", "Santa Massa", "Max"], 1, "churrasco"], ["Farofa pronta · 400 g", [3.99, 3.99], [4.99, 4.99], [8.44, 8.44], ["Deusa", "Da Terrinha", "Yoki"], 1, "churrasco"]], "ids": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 85, 87, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 81, 82, 83, 84, 86, 34, 35, 36, 37, 38, 39, 40, 41, 42, 29, 30, 31, 32, 33, 24, 25, 26, 27, 28, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 89, 69, 70, 71, 72, 73, 74, 75, 88, 76, 77, 78, 79, 80]}};
+var META = {"date": "Qua, 16 dez"};
+var OFFERS = [
+{
+"e": "🍗",
+"bg": "#FFE3E3",
+"n": "Coxa com Sobrecoxa Congelada Pacote kg",
+"b": "Holambra Alimentos",
+"old": 12.98,
+"p": 8.98,
+"s": "São Vicente",
+"club": true,
+"m": "fol",
+"l": "Coxa e sobrecoxa de frango · 1 kg"
+},
+{
+"e": "🧈",
+"bg": "#FFF3C9",
+"n": "Margarina Becel com ou Sem Sal ou Sabor Manteiga 500 g",
+"b": "Becel",
+"old": 9.99,
+"p": 6.99,
+"s": "São Vicente",
+"club": true,
+"m": "fol",
+"l": "Margarina · 500 g"
+},
+{
+"e": "🧺",
+"bg": "#E3EDFF",
+"n": "Lava Roupas em Pó Assim Performance Cx 2,2 kg",
+"b": "Assim",
+"old": 26.39,
+"p": 18.99,
+"s": "Cato",
+"club": true,
+"m": "fol",
+"l": "Sabão em pó · 2 kg"
+},
+{
+"e": "🛒",
+"bg": "#F1E4D8",
+"n": "Linguiça de Pernil Seara Granel kg",
+"b": "Seara",
+"old": 19.99,
+"p": 14.89,
+"s": "Cato",
+"club": true,
+"m": "fol",
+"l": "Linguiça para churrasco · 1 kg"
+},
+{
+"e": "🍺",
+"bg": "#E6F6EE",
+"n": "Cerveja Amstel Lata 350 Ml",
+"b": "Amstel",
+"old": 4.19,
+"p": 3.19,
+"s": "Cato",
+"club": true,
+"m": "fol",
+"l": "Cerveja lata · 350 ml"
+},
+{
+"e": "🧴",
+"bg": "#F3F0EA",
+"n": "Desinfetante Bak Ypê 2 L",
+"b": "Ypê",
+"old": 12.99,
+"p": 9.99,
+"s": "São Vicente",
+"club": true,
+"m": "fol",
+"l": "Desinfetante · 2 L"
+},
+{
+"e": "🧺",
+"bg": "#FFEBD9",
+"n": "Sabão em Pó Tixan Primavera 1,6 kg",
+"b": "Tixan",
+"old": 22.99,
+"p": 13.99,
+"s": "Pague Menos",
+"club": false,
+"m": "site",
+"l": "Sabão em pó · 2 kg"
+},
+{
+"e": "🩷",
+"bg": "#EDE6FF",
+"n": "Absorvente Intimus Toda Protegida Normal com Abas Suave 32 un",
+"b": "Intimus",
+"old": 25.49,
+"p": 15.99,
+"s": "Covabra",
+"club": false,
+"m": "site",
+"l": "Absorvente · 16 un"
+},
+{
+"e": "🧴",
+"bg": "#FFE3E3",
+"n": "Sabonete Líquido Palmolive Nutri Milk 250 ml",
+"b": "Palmolive",
+"old": 19.9,
+"p": 12.9,
+"s": "Covabra",
+"club": false,
+"m": "site",
+"l": "Sabonete líquido · 250 ml"
+},
+{
+"e": "🛒",
+"bg": "#FFF3C9",
+"n": "Água Sanitária Ypê Pro 2 L",
+"b": "Ypê",
+"old": 8.99,
+"p": 5.99,
+"s": "Pague Menos",
+"club": false,
+"m": "site",
+"l": "Água sanitária · 2 L"
+},
+{
+"e": "🫘",
+"bg": "#E3EDFF",
+"n": "Feijão Camil Preto 1 kg",
+"b": "Camil",
+"old": 8.99,
+"p": 5.99,
+"s": "Covabra",
+"club": false,
+"m": "site",
+"l": "Feijão preto · 1 kg"
+},
+{
+"e": "🥩",
+"bg": "#F1E4D8",
+"n": "Bisteca Suína Leve Mais Resfriada kg",
+"b": "",
+"old": 24.99,
+"p": 16.99,
+"s": "Pague Menos",
+"club": false,
+"m": "site",
+"l": "Bisteca suína · 1 kg"
+}
+];
+var FOL = {"Cato": [{"i": null, "n": "Alimento de Soja Purity Original 1 L", "b": "Purity", "p": 8.99, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Arroz Grão de Campo Tp 1-2 kg", "b": "Grão de Campo", "p": 9.99, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": 1, "n": "Arroz Tio João Tp 1 • 5 kg", "b": "Tio João", "p": 34.9, "pc": 28.99, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Azeite Gallo Tipo Único Suave 500 ml", "b": "Gallo", "p": 24.9, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Açúcar Cristal Purinha Branco 5 kg", "b": "Purinha", "p": 15.59, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Batata Palha da Terrinha 100 g", "b": "Da Terrinha", "p": 4.99, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Bebida Láctea Líder Chocolate 1 L", "b": "Líder", "p": 4.89, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Biscoito Triunfo Salpet Original 100 g", "b": "Triunfo", "p": 2.59, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": 6, "n": "Café Pilão 500 g", "b": "Pilão", "p": 29.9, "pc": 22.99, "old": null, "o": "", "g": "mercearia"}, {"i": 15, "n": "Creme de Leite Hércules Tp. 200 g", "b": "Hércules", "p": 2.99, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": 11, "n": "Farinha de Trigo Renata Dia A Dia 1 kg", "b": "Renata", "p": 4.95, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": 80, "n": "Farofa Pronta Kodilar 400 g", "b": "Kodilar", "p": 3.79, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": 2, "n": "Feijão Carioca Capi 1 kg", "b": "Capi", "p": 7.99, "pc": 7.49, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Goma para Tapioca Ki Sabor 500 g", "b": "Kisabor", "p": 5.19, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": 14, "n": "Leite Condensado Triangulo Mineiro Tp. 395 g", "b": "Triangulo Mineiro", "p": 5.29, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": 8, "n": "Macarrão Galo Sêmola Espaguete ou Padre Nosso 500 g", "b": "Galo", "p": 3.79, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": 21, "n": "Maionese Suavit Tradicional 450 g", "b": "Suavit", "p": 5.89, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": 20, "n": "Milho Verde Stella D'Oro Lata 170 g", "b": "Stella d'Oro", "p": 2.99, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": 9, "n": "Molho de Tomate Val Tradicional Sachê 300 g", "b": "Val", "p": 1.29, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Pêssego em Calda Finíssima Lata 820 g", "b": "Finíssima", "p": 9.99, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Óleo Misto Composto Felicitá 500 ml", "b": "Felicitá", "p": 9.79, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Óleo de Milho Suavit 900 ml", "b": "Suavit", "p": 13.99, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Abacaxi Pérola Peça", "b": "", "p": 9.99, "pc": 7.49, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Alho Poró Un", "b": "", "p": 3.29, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Ameixa Rubimel Bandeja 500 g", "b": "Rubimel", "p": 5.49, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Banana Nanica kg", "b": "", "p": 5.99, "pc": 4.89, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Batata Doce Rosada kg", "b": "", "p": 5.19, "pc": 3.99, "old": null, "o": "", "g": "hortifruti"}, {"i": 44, "n": "Batata Miúda Pacote kg", "b": "", "p": 4.59, "pc": 3.99, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Berinjela kg", "b": "", "p": 5.59, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Beterraba kg", "b": "", "p": 6.95, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Brócolis Ninja Un", "b": "", "p": 7.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": 47, "n": "Cenoura kg", "b": "", "p": 5.59, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": 49, "n": "Chuchu kg", "b": "", "p": 3.29, "pc": 2.79, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Coco Verde Un", "b": "", "p": 4.59, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": 52, "n": "Laranja Pera kg", "b": "", "p": 3.89, "pc": 3.29, "old": null, "o": "", "g": "hortifruti"}, {"i": 55, "n": "Limão Taiti kg", "b": "", "p": 6.49, "pc": 5.49, "old": null, "o": "", "g": "hortifruti"}, {"i": 82, "n": "Mamão Formosa kg", "b": "", "p": 8.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Manga Palmer kg", "b": "", "p": 7.49, "pc": 5.99, "old": null, "o": "", "g": "hortifruti"}, {"i": 53, "n": "Maçã Fuji kg", "b": "", "p": 8.49, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Maçã Lili Pacote 1 kg", "b": "Lili", "p": 7.99, "pc": 5.99, "old": null, "o": "", "g": "hortifruti"}, {"i": 56, "n": "Melancia kg", "b": "", "p": 2.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Melão Amarelo kg", "b": "", "p": 6.39, "pc": 4.99, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Milho Verde Bdj", "b": "", "p": 6.39, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": 23, "n": "Ovos Brancos Mm Grande c/20 un", "b": "MM", "p": 10.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Pepino Preto kg", "b": "", "p": 4.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Pera Williams kg", "b": "", "p": 11.9, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Pêssego Nacional kg", "b": "", "p": 9.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Quiabo Bdj", "b": "", "p": 5.49, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Tomate Grape Bdj 180 g", "b": "", "p": 5.49, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Uva Vitória Bdj", "b": "", "p": 10.9, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Asa de Frango Resfriada Granel kg", "b": "", "p": 16.9, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Bife Ancho Bovino Oranges Resfriado Peça Vácuo kg", "b": "Oranges", "p": 58.9, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": 42, "n": "Bisteca Suína do Copa Lombo Granel kg", "b": "", "p": 16.9, "pc": 14.9, "old": null, "o": "", "g": "acougue"}, {"i": 40, "n": "Coxa C/ Sobrecoxa de Frango Resfriada Granel kg", "b": "", "p": 12.59, "pc": 9.99, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Coxão Duro Bovino Granel kg", "b": "", "p": 49.9, "pc": 47.9, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Filé Mignon Bovino S/Cordão Sulbeef Peça Vácuo kg", "b": "Sulbeef", "p": 119.9, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Linguiça Tipo Calabresa Seara Granel kg", "b": "Seara", "p": 27.65, "pc": 17.99, "old": null, "o": "", "g": "acougue"}, {"i": 77, "n": "Linguiça de Pernil Seara Granel kg", "b": "Seara", "p": 19.99, "pc": 14.89, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Mocotó Bovino kg", "b": "", "p": 8.9, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Paleta Bovina Granel kg", "b": "", "p": 47.9, "pc": 45.9, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Peito Bovino Granel kg", "b": "", "p": 45.9, "pc": 43.9, "old": null, "o": "", "g": "acougue"}, {"i": 39, "n": "Peito de Frango S/Pele S/Osso Resfriado Pacote kg", "b": "", "p": 18.9, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Bacon Defumado Sadia Granel kg", "b": "Sadia", "p": 23.9, "pc": null, "old": null, "o": "", "g": "frios"}, {"i": null, "n": "Leite Fermentado Chamyto c/6", "b": "Chamyto", "p": 5.99, "pc": null, "old": null, "o": "", "g": "frios"}, {"i": 13, "n": "Leite Longa Vida Shefa Cx 1 L", "b": "Shefa", "p": 5.49, "pc": 4.59, "old": null, "o": "", "g": "frios"}, {"i": 26, "n": "Margarina Qualy Tradic. 500 g", "b": "Qualy", "p": 7.89, "pc": null, "old": null, "o": "", "g": "frios"}, {"i": 30, "n": "Presunto Cozido Perdigão Granel kg", "b": "Perdigão", "p": 23.9, "pc": null, "old": null, "o": "", "g": "frios"}, {"i": null, "n": "Queijo Mussarela Leite Friutti Fatiada Granel kg", "b": "Leite Friutti", "p": 48.9, "pc": null, "old": null, "o": "", "g": "frios"}, {"i": 28, "n": "Requeijão Cremoso Catupiry 200 g", "b": "Catupiry", "p": 8.79, "pc": null, "old": null, "o": "", "g": "frios"}, {"i": 33, "n": "Salsicha Hot Dog Seara Granel kg", "b": "Seara", "p": 8.99, "pc": null, "old": null, "o": "", "g": "frios"}, {"i": 24, "n": "Pão Francês kg", "b": "", "p": 12.99, "pc": null, "old": null, "o": "", "g": "padaria"}, {"i": 25, "n": "Pão de Forma Pullman Tradicional 480 g", "b": "Pullman", "p": 6.89, "pc": null, "old": null, "o": "", "g": "padaria"}, {"i": 60, "n": "Cerveja Amstel Lata 350 ml", "b": "Amstel", "p": 4.19, "pc": 3.19, "old": null, "o": "", "g": "bebidas"}, {"i": null, "n": "Cerveja Heineken Original ou Zero Lata 350 ml", "b": "Heineken", "p": 6.59, "pc": 4.79, "old": null, "o": "", "g": "bebidas"}, {"i": null, "n": "Chicken Supreme Seara Tradic. 300 g", "b": "Seara", "p": 9.89, "pc": null, "old": null, "o": "", "g": "congelados"}, {"i": null, "n": "Desinfetante Candura 5 L", "b": "Candura", "p": 13.99, "pc": null, "old": null, "o": "", "g": "limpeza"}, {"i": 61, "n": "Detergente Líquido Minuano 500 ml", "b": "Minuano", "p": 2.39, "pc": null, "old": null, "o": "", "g": "limpeza"}, {"i": null, "n": "Esponja Lã de Aço Bombril Eco 45 g c/8 un", "b": "Bombril", "p": 1.79, "pc": null, "old": null, "o": "", "g": "limpeza"}, {"i": 62, "n": "Lava Roupas em Pó Assim Performance Cx 2,2 kg", "b": "Assim", "p": 26.39, "pc": 18.99, "old": null, "o": "", "g": "limpeza"}, {"i": null, "n": "Papel Toalha Yuri c/2 un", "b": "Yuri", "p": 3.99, "pc": null, "old": null, "o": "", "g": "limpeza"}, {"i": 73, "n": "Desodorante Dove Aero 150 ml", "b": "Dove", "p": 13.99, "pc": null, "old": null, "o": "", "g": "higiene"}, {"i": 69, "n": "Papel Higiênico Mili Fd 30Mts c/12 un", "b": "Mili", "p": 17.9, "pc": null, "old": null, "o": "", "g": "higiene"}, {"i": 70, "n": "Sabonete Francis 85 g", "b": "Francis", "p": 2.99, "pc": 1.69, "old": null, "o": "", "g": "higiene"}, {"i": null, "n": "Assadeira Facilita & Pronto 4 L", "b": "Facilita & Pronto", "p": 6.29, "pc": null, "old": null, "o": "", "g": "bazar"}], "São Vicente": [{"i": 1, "n": "Arroz Tipo 1 Empório São João Pacote 5 kg", "b": "Empório São João", "p": 26.99, "pc": 23.99, "old": null, "o": "limite por cliente", "g": "mercearia"}, {"i": null, "n": "Azeite Extravirgem Alma Lusa Vidro 500 ml", "b": "Alma Lusa", "p": 29.99, "pc": 24.9, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Azeitona Verde Vale Fértil Fatiada ou Sem Caroço Sachê 120 g", "b": "Vale Fértil", "p": 6.79, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": 5, "n": "Açúcar Refinado União Pacote 1 kg", "b": "União", "p": 3.99, "pc": 2.99, "old": null, "o": "limite por cliente", "g": "mercearia"}, {"i": null, "n": "Batata Palha Yoki Tradicional Leve 105 g Pague 90 g", "b": "Yoki", "p": 8.99, "pc": 6.99, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Chocolate Ferrero Rocher com 8 Unidades 100 g", "b": "Ferrero Rocher", "p": 31.9, "pc": 24.99, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Creme de Avelã da Terrinha Davelã 290 g", "b": "Da Terrinha", "p": 20.99, "pc": 17.99, "old": null, "o": "", "g": "mercearia"}, {"i": 11, "n": "Farinha de Trigo Renata Dia A Dia Pacote 1 kg", "b": "Renata", "p": 4.99, "pc": 3.99, "old": null, "o": "limite por cliente", "g": "mercearia"}, {"i": 80, "n": "Farofa de Mandioca Temperada Kisabor Pacote 400 g", "b": "Kisabor", "p": 5.39, "pc": 4.89, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Leite Condensado Campos do Jordão Semidesnatado Tp 395 g", "b": "Campos do Jordão", "p": 5.39, "pc": 4.79, "old": null, "o": "limite por cliente", "g": "mercearia"}, {"i": null, "n": "Macarrão Camil Ovos 500 g", "b": "Camil", "p": 4.15, "pc": 2.39, "old": null, "o": "limite por cliente", "g": "mercearia"}, {"i": null, "n": "Molho Barbecue Defumado Hellmann'S Supreme Squeeze 380 g", "b": "Hellmann's", "p": 19.9, "pc": null, "old": 22.9, "o": "", "g": "mercearia"}, {"i": 9, "n": "Molho de Tomate Heinz Sabores Sachê 240 g", "b": "Heinz", "p": 4.49, "pc": 3.49, "old": null, "o": "limite por cliente", "g": "mercearia"}, {"i": null, "n": "Pêssego em Calda Schramm Extra 450 g", "b": "Schramm", "p": 16.99, "pc": 11.99, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Tapioca da Terrinha 500 g", "b": "Da Terrinha", "p": 6.75, "pc": 5.29, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Torradinha Castelli 150 g", "b": "Castelli", "p": 9.99, "pc": 7.99, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Abacaxi Pérola Unidade", "b": "", "p": 8.98, "pc": 7.98, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Banana Nanica kg", "b": "", "p": 3.98, "pc": 2.98, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Batata Doce Rosada kg", "b": "", "p": 5.69, "pc": 4.98, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Cabotiá kg", "b": "", "p": 3.99, "pc": 2.99, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Castanha do Pará Sem Casca 150 g", "b": "", "p": 29.9, "pc": 26.9, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Cheiro Verde Unidade", "b": "", "p": 3.98, "pc": 2.98, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Damasco Turco 200 g", "b": "", "p": 24.9, "pc": 22.9, "old": null, "o": "", "g": "hortifruti"}, {"i": 55, "n": "Limão Taiti kg", "b": "", "p": 5.98, "pc": 4.98, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Manga Palmer kg", "b": "", "p": 5.98, "pc": 4.98, "old": null, "o": "", "g": "hortifruti"}, {"i": 53, "n": "Maçã Fuji kg", "b": "", "p": 8.99, "pc": 7.99, "old": null, "o": "", "g": "hortifruti"}, {"i": 56, "n": "Melancia kg", "b": "", "p": 3.99, "pc": 2.99, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Melão Amarelo kg", "b": "", "p": 5.98, "pc": 4.98, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Milho Verde Bandeja 700 g", "b": "", "p": 5.99, "pc": 4.99, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Nozes Chilena Sem Casca 100 g", "b": "", "p": 14.9, "pc": 12.9, "old": null, "o": "", "g": "hortifruti"}, {"i": 23, "n": "Ovos Iana Brancos Extra Graciana com 10 Unidades", "b": "Graciana", "p": 6.99, "pc": 5.99, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Uva Passa Preta 200 g", "b": "", "p": 9.9, "pc": 8.9, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Ave Chester Perdigão Tradicional ou Azeite e Ervas kg", "b": "Perdigão", "p": 26.98, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Ave Fiesta Seara kg", "b": "Seara", "p": 24.98, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": 42, "n": "Bisteca Suína kg", "b": "", "p": 16.98, "pc": 14.98, "old": null, "o": "limite por cliente", "g": "acougue"}, {"i": 40, "n": "Coxa com Sobrecoxa Congelada Pacote kg", "b": "Holambra Alimentos", "p": 12.98, "pc": 8.98, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Coxinha da Asa Resfriada kg", "b": "", "p": 14.98, "pc": null, "old": null, "o": "limite por cliente", "g": "acougue"}, {"i": 41, "n": "Linguiça Toscana Pamplona kg", "b": "Pamplona", "p": 16.9, "pc": 14.9, "old": null, "o": "limite por cliente", "g": "acougue"}, {"i": 37, "n": "Miolo de Alcatra Bovino A Granel kg", "b": "Miolo", "p": 64.9, "pc": 52.9, "old": null, "o": "limite por cliente", "g": "acougue"}, {"i": null, "n": "Músculo Bovino A Granel kg", "b": "", "p": 38.9, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Peru Sadia Tradicional ou Manteiga e Ervas kg", "b": "Sadia", "p": 29.99, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Tender Suíno Pamplona kg", "b": "Pamplona", "p": 46.9, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Iogurte Batavo Pense Zero Sem Lactose Sabores 170 g", "b": "Batavo", "p": 3.49, "pc": null, "old": null, "o": "", "g": "frios"}, {"i": null, "n": "Iogurte Grego Vigor Sabores 90 g", "b": "Vigor", "p": 2.89, "pc": null, "old": null, "o": "", "g": "frios"}, {"i": null, "n": "Leite Fermentado Desnatado Chamyto com 6 Unidades 450 g", "b": "Chamyto", "p": 6.99, "pc": 5.99, "old": null, "o": "", "g": "frios"}, {"i": 26, "n": "Margarina Becel com ou Sem Sal ou Sabor Manteiga 500 g", "b": "Becel", "p": 9.99, "pc": 6.99, "old": null, "o": "", "g": "frios"}, {"i": null, "n": "Presunto Cozido Perdigão Fatiado Cada 100 g", "b": "Perdigão", "p": 2.89, "pc": null, "old": null, "o": "", "g": "frios"}, {"i": null, "n": "Requeijão Ipanema Tradicional Pote 380 g", "b": "Ipanema", "p": 16.99, "pc": 14.99, "old": null, "o": "", "g": "frios"}, {"i": 33, "n": "Salsicha Hot Dog Seara kg", "b": "Seara", "p": 10.9, "pc": 9.9, "old": null, "o": "", "g": "frios"}, {"i": null, "n": "Donuts Sabores Unidade", "b": "", "p": 8.69, "pc": 7.99, "old": null, "o": "", "g": "padaria"}, {"i": null, "n": "Foccacia Sabores Cada 100 g", "b": "", "p": 5.49, "pc": 4.99, "old": null, "o": "", "g": "padaria"}, {"i": null, "n": "Panetone Tommy Frutas ou Gotas de Chocolate 400 g", "b": "Tommy", "p": 14.99, "pc": 13.99, "old": null, "o": "", "g": "padaria"}, {"i": null, "n": "Pão Doce Língua de Sogra Cada 100 g", "b": "", "p": 2.99, "pc": 2.79, "old": null, "o": "", "g": "padaria"}, {"i": null, "n": "Pão da Fazenda Cada 100 g", "b": "", "p": 2.99, "pc": 2.79, "old": null, "o": "", "g": "padaria"}, {"i": null, "n": "Pão de Queijo Cada 100 g", "b": "", "p": 4.39, "pc": 3.99, "old": null, "o": "", "g": "padaria"}, {"i": null, "n": "Cerveja Original Lata 350 ml com 12 Unidades", "b": "Original", "p": 50.28, "pc": null, "old": null, "o": "", "g": "bebidas"}, {"i": null, "n": "Cerveja Skol Lata 350 ml com 12 Unidades", "b": "Skol", "p": 39.48, "pc": null, "old": null, "o": "", "g": "bebidas"}, {"i": null, "n": "Energético Tnt Sabores Lata 473 ml", "b": "Tnt", "p": 7.99, "pc": 6.49, "old": null, "o": "", "g": "bebidas"}, {"i": null, "n": "Refrigerante Guaraná Antarctica Pet 1,5 L", "b": "Guaraná Antarctica", "p": 7.19, "pc": 6.79, "old": null, "o": "", "g": "bebidas"}, {"i": null, "n": "Refrigerante Pepsi Lata 350 ml", "b": "Pepsi", "p": 2.99, "pc": null, "old": null, "o": "", "g": "bebidas"}, {"i": 58, "n": "Suco Hugo Pietro Néctar Zero Açúcar 1,2 L", "b": "Hugo Pietro", "p": 12.99, "pc": 9.99, "old": null, "o": "exceto algumas lojas", "g": "bebidas"}, {"i": null, "n": "Suco Integral Prats Laranja Refrigerado 900 ml", "b": "Prats", "p": 12.99, "pc": 10.99, "old": null, "o": "", "g": "bebidas"}, {"i": null, "n": "Ave Especial Nataliz Temperada Congelada kg", "b": "Nataliz", "p": 12.9, "pc": 10.98, "old": null, "o": "", "g": "congelados"}, {"i": null, "n": "Iscas de Tilápia Brazilian Fish Congelada 300 g", "b": "Brazilian Fish", "p": 13.98, "pc": null, "old": null, "o": "limite por cliente", "g": "congelados"}, {"i": null, "n": "Pizza Sadia Frango ou Lombo ou 4 Queijos ou Calabresa ou Muçarela 440 g / 460 g", "b": "Sadia", "p": 19.99, "pc": 16.99, "old": null, "o": "", "g": "congelados"}, {"i": 65, "n": "Desinfetante Bak Ypê 2 L", "b": "Ypê", "p": 12.99, "pc": 9.99, "old": null, "o": "", "g": "limpeza"}, {"i": null, "n": "Kit Inseticida Líquido Raid Aparelho Elétrico + Refil 45 Noites", "b": "Raid", "p": 19.59, "pc": 16.9, "old": null, "o": "", "g": "limpeza"}, {"i": null, "n": "Lava-Roupas Líquido Uau Sachê 800 ml", "b": "Uau", "p": 12.9, "pc": 9.9, "old": null, "o": "", "g": "limpeza"}, {"i": null, "n": "Kit Sabonete Protex Antibacteriano Fragrâncias com 6 Unidades de 85 g", "b": "Protex", "p": 17.69, "pc": 13.99, "old": null, "o": "", "g": "higiene"}, {"i": 69, "n": "Papel Higiênico Neutro Personal Vip Folha Dupla 30 m Leve 16 Pague 15", "b": "Personal", "p": 27.9, "pc": 24.9, "old": null, "o": "limite por cliente", "g": "higiene"}], "Savegnago": [{"i": 1, "n": "Arroz Tipo 1 Camil 5 kg", "b": "Camil", "p": 23.9, "pc": 21.9, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Arroz Tipo 1 Vasconcelos 2 kg", "b": "Vasconcelos", "p": 10.85, "pc": 9.85, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Azeite Italiano Extra Virgem Antico Molino 500 ml", "b": "Antico Molino", "p": 24.9, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Azeitona Verde La Preferida Leve 500 g Pague 470 g", "b": "La Preferida", "p": 12.9, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Biscoito Choco Biscuits Nestlé 78 g", "b": "Nestlé", "p": 5.99, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Biscoito Cristal Doce Vitarella Delicitá 414 g", "b": "Vitarella", "p": 6.99, "pc": 5.99, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Biscoito de Polvilho Argola Biscoitone 200 g", "b": "Biscoitone", "p": 10.49, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Chocolate Lacta Tablete 80 g", "b": "Lacta", "p": 7.99, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": 2, "n": "Feijão Carioca Empório São João 1 kg", "b": "Empório São João", "p": 8.45, "pc": 7.45, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Ketchup Predilecta 400 g", "b": "Predilecta", "p": 5.95, "pc": 4.95, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Leite Condensado Italac Tp Semidesnatado 395 g", "b": "Italac", "p": 5.89, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": 21, "n": "Maionese Arisco Tradicional 500 g", "b": "Arisco", "p": 5.49, "pc": 4.95, "old": null, "o": "", "g": "mercearia"}, {"i": 9, "n": "Molho de Tomate Tarantella Tradicional Sachê 300 g", "b": "Tarantella", "p": 1.29, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Óleo Composto Maria Pet 500 ml", "b": "Maria", "p": 11.9, "pc": null, "old": null, "o": "", "g": "mercearia"}, {"i": 44, "n": "Batata de Primeira kg", "b": "", "p": 5.98, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": 56, "n": "Melancia Comum kg", "b": "", "p": 1.98, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Ovo Caipira Mantiqueira com 20 Unidades", "b": "Mantiqueira", "p": 13.9, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Ave Chester Temperada Perdigão kg", "b": "Perdigão", "p": 26.98, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Ave Supreme Temperada Sadia kg", "b": "Sadia", "p": 19.98, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": 42, "n": "Bisteca Suína Resfriada Pururuca Granel kg", "b": "", "p": 14.7, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Filé de Frango Copacol Bandeja 1 kg", "b": "Copacol", "p": 18.9, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Linguiça Fininha Seara Defumada 215 g", "b": "Seara", "p": 7.99, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Linguiça Tipo Calabresa Perdigão 400 g", "b": "Perdigão", "p": 12.9, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": 41, "n": "Linguiça Toscana Sadia Granel kg", "b": "Sadia", "p": 17.9, "pc": 16.9, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Músculo Bovino Granel kg", "b": "", "p": 39.8, "pc": 37.8, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Tender Sadia Mini kg", "b": "Sadia", "p": 67.48, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Bebida Láctea Italac Whey 250 ml", "b": "Italac", "p": 5.99, "pc": null, "old": null, "o": "", "g": "frios"}, {"i": null, "n": "Bebida Láctea Nescau 180 ml", "b": "Nescau", "p": 2.85, "pc": null, "old": null, "o": "", "g": "frios"}, {"i": 32, "n": "Iogurte Natural Vigor Viv 150 g", "b": "Vigor", "p": 2.99, "pc": null, "old": null, "o": "", "g": "frios"}, {"i": null, "n": "Iogurte Polpa Danone Zero 510 g", "b": "Danone", "p": 9.9, "pc": null, "old": null, "o": "", "g": "frios"}, {"i": null, "n": "Leite Longa Vida Italac A2 1 L", "b": "Italac", "p": 6.59, "pc": null, "old": null, "o": "", "g": "frios"}, {"i": null, "n": "Leite Longa Vida Italac Sem Lactose 1 L", "b": "Italac", "p": 5.99, "pc": null, "old": null, "o": "", "g": "frios"}, {"i": 13, "n": "Leite Longa Vida Ninho ou Ninho Levinho 1 L", "b": "Ninho", "p": 5.99, "pc": null, "old": null, "o": "", "g": "frios"}, {"i": null, "n": "Margarina Qualy 1 kg", "b": "Qualy", "p": 14.9, "pc": null, "old": null, "o": "", "g": "frios"}, {"i": 30, "n": "Presunto Cozido Sadia Cada 100 g", "b": "Sadia", "p": 2.69, "pc": null, "old": null, "o": "", "g": "frios"}, {"i": 28, "n": "Requeijão Vigor 200 g", "b": "Vigor", "p": 7.99, "pc": null, "old": null, "o": "", "g": "frios"}, {"i": null, "n": "Bolacha Crustuly Cada 100 g", "b": "", "p": null, "pc": 2.99, "old": null, "o": "", "g": "padaria"}, {"i": null, "n": "Lua de Mel Creme ou Doce de Leite Cada 100 g", "b": "", "p": null, "pc": 2.99, "old": null, "o": "", "g": "padaria"}, {"i": null, "n": "Panettone Casa Suíça Frutas ou Gotas de Chocolate 400 g", "b": "Casa Suíça", "p": 21.8, "pc": 19.8, "old": null, "o": "", "g": "padaria"}, {"i": null, "n": "Panettone Savegnago Recheado Pistache Cada 100 g", "b": "Savegnago", "p": 4.99, "pc": 4.69, "old": null, "o": "", "g": "padaria"}, {"i": 25, "n": "Pao de Forma Bauducco Tradicional 390 g", "b": "Bauducco", "p": 5.95, "pc": null, "old": null, "o": "", "g": "padaria"}, {"i": null, "n": "Pão Brioche Cada 100 g", "b": "", "p": 5.19, "pc": 4.79, "old": null, "o": "", "g": "padaria"}, {"i": 24, "n": "Pão Francês kg", "b": "", "p": 12.9, "pc": null, "old": null, "o": "", "g": "padaria"}, {"i": null, "n": "Cerveja Budweiser Lata 350 ml com 12 Unidades", "b": "Budweiser", "p": 38.28, "pc": null, "old": null, "o": "", "g": "bebidas"}, {"i": 60, "n": "Cerveja Corona Extra Lata 350 ml", "b": "Corona", "p": 5.49, "pc": null, "old": null, "o": "", "g": "bebidas"}, {"i": null, "n": "Cerveja Corona Long Neck 330 ml", "b": "Corona", "p": 6.99, "pc": null, "old": null, "o": "", "g": "bebidas"}, {"i": 60, "n": "Cerveja Michelob Ultra Lata 350 ml", "b": "Michelob Ultra", "p": 4.79, "pc": null, "old": null, "o": "", "g": "bebidas"}, {"i": null, "n": "Cerveja Michelob Ultra Long Neck 330 ml", "b": "Michelob Ultra", "p": 5.79, "pc": null, "old": null, "o": "", "g": "bebidas"}, {"i": null, "n": "Cerveja Original Lata 350 ml com 12 Unidades", "b": "Original", "p": 45.48, "pc": null, "old": null, "o": "", "g": "bebidas"}, {"i": null, "n": "Cerveja Stella Artois Pure Gold Long Neck 330 ml", "b": "Stella Artois", "p": 6.99, "pc": null, "old": null, "o": "", "g": "bebidas"}, {"i": null, "n": "Guaraná Antarctica ou Pepsi 2 L", "b": "Guaraná Antarctica ou Pepsi", "p": 7.99, "pc": null, "old": null, "o": "", "g": "bebidas"}, {"i": null, "n": "Pepsi ou Guaraná Antarctica Lata 350 ml", "b": "Pepsi ou Guaraná Antarctica", "p": 2.89, "pc": null, "old": null, "o": "", "g": "bebidas"}, {"i": 58, "n": "Suco Refrigerado Natural One Laranja 900 ml", "b": "Natural One", "p": 11.45, "pc": null, "old": null, "o": "", "g": "bebidas"}, {"i": null, "n": "Sukita 2 L", "b": "Sukita", "p": 5.79, "pc": null, "old": null, "o": "", "g": "bebidas"}, {"i": null, "n": "Filé de Merluza Seara ou Bom Peixe Congelado 500 g", "b": "Seara ou Bom Peixe", "p": 25.9, "pc": 24.5, "old": null, "o": "", "g": "congelados"}, {"i": null, "n": "Amaciante Concentrado Ypê 1,5 L", "b": "Ypê", "p": 23.9, "pc": 21.5, "old": null, "o": "", "g": "limpeza"}, {"i": 63, "n": "Amaciante Ypê 2 L", "b": "Ypê", "p": 8.98, "pc": null, "old": null, "o": "", "g": "limpeza"}, {"i": 65, "n": "Desinfetante Pinho Sol Natural Essentials Leve 1,75 L Pague 1,25 L", "b": "Pinho Sol", "p": 12.9, "pc": null, "old": null, "o": "", "g": "limpeza"}, {"i": 61, "n": "Detergente Líquido Minuano 500 ml", "b": "Minuano", "p": 1.99, "pc": null, "old": null, "o": "", "g": "limpeza"}, {"i": 66, "n": "Esponja Multiuso Scoth Brite, Leve 4 Pague 3 Unidades", "b": "Scotch-brite", "p": 5.99, "pc": null, "old": null, "o": "", "g": "limpeza"}, {"i": null, "n": "Essência Concentrada Casaflor 120 ml", "b": "Casaflor", "p": 10.9, "pc": null, "old": null, "o": "", "g": "limpeza"}, {"i": 89, "n": "Lava Roupa Líquido Tixan 3 L", "b": "Tixan", "p": 29.9, "pc": null, "old": null, "o": "", "g": "limpeza"}, {"i": null, "n": "Lava Roupa Líquido Tixan Ypè 1 L", "b": "Tixan Ypê", "p": 12.9, "pc": null, "old": null, "o": "", "g": "limpeza"}, {"i": null, "n": "Lava Roupa em Pó Minuano 2,2 kg", "b": "Minuano", "p": 19.9, "pc": 16.9, "old": null, "o": "", "g": "limpeza"}, {"i": null, "n": "Lava Roupa em Pó Tixan Sachê 4 kg", "b": "Tixan", "p": 28.9, "pc": null, "old": null, "o": "", "g": "limpeza"}, {"i": null, "n": "Limpador Desengordurante Cif Gatilho 500 ml", "b": "Cif", "p": 20.9, "pc": 18.9, "old": null, "o": "", "g": "limpeza"}, {"i": null, "n": "Limpador Limpeza Pesada Ajax 1 L 20% de Desconto", "b": "Ajax", "p": 12.9, "pc": null, "old": null, "o": "", "g": "limpeza"}, {"i": null, "n": "Limpador Multiuso Ypê 500 ml com 4 Unidades", "b": "Ypê", "p": 11.92, "pc": null, "old": null, "o": "", "g": "limpeza"}, {"i": null, "n": "Limpador Perfumado Casaflor 1,75 L", "b": "Casaflor", "p": 11.95, "pc": 10.95, "old": null, "o": "", "g": "limpeza"}, {"i": null, "n": "Limpador Saponáceo Cremoso Cif 450 ml", "b": "Cif", "p": 18.9, "pc": 15.9, "old": null, "o": "", "g": "limpeza"}, {"i": null, "n": "Limpador para Banheiro Tira Limo Lysform 500 ml", "b": "Lysform", "p": 17.9, "pc": 15.9, "old": null, "o": "", "g": "limpeza"}, {"i": 67, "n": "Saco para Lixo Utilix 30 L, 50 L ou 100 L", "b": "Utilix", "p": 10.9, "pc": null, "old": null, "o": "", "g": "limpeza"}, {"i": 64, "n": "Água Sanitária Ypê Cloro Ativo 2 L", "b": "Ypê", "p": 6.99, "pc": null, "old": null, "o": "", "g": "limpeza"}, {"i": 74, "n": "Absorvente Intimus Tripla Proteção com 32 Unidades", "b": "Intimus", "p": 14.9, "pc": null, "old": null, "o": "", "g": "higiene"}, {"i": null, "n": "Antisséptico Bucal Colgate Plax 750 ml", "b": "Colgate Plax", "p": 15.59, "pc": null, "old": null, "o": "", "g": "higiene"}, {"i": null, "n": "Condicionador Pantene 510 ml", "b": "Pantene", "p": 39.9, "pc": null, "old": null, "o": "", "g": "higiene"}, {"i": null, "n": "Creme Dental Colgate Sensitive Pró Alívio Original 140 g", "b": "Colgate", "p": 12.79, "pc": null, "old": null, "o": "", "g": "higiene"}, {"i": null, "n": "Creme Dental Colgate Total 90 g com 3 Unidades", "b": "Colgate", "p": 19.8, "pc": null, "old": null, "o": "", "g": "higiene"}, {"i": null, "n": "Creme Dental Colgate Tripla Ação 180 g", "b": "Colgate", "p": 5.9, "pc": null, "old": null, "o": "", "g": "higiene"}, {"i": null, "n": "Creme de Pentear Seda 900 g ou 1 kg", "b": "Seda", "p": 34.9, "pc": 29.9, "old": null, "o": "", "g": "higiene"}, {"i": 73, "n": "Desodorante Aerosol Axe 150 ml ou 152 ml", "b": "Axe", "p": 9.9, "pc": null, "old": null, "o": "", "g": "higiene"}, {"i": 73, "n": "Desodorante Aerossol Rexona 150 ml", "b": "Rexona", "p": 17.9, "pc": null, "old": null, "o": "", "g": "higiene"}, {"i": null, "n": "Lenço Umedecido Johnson'S Baby com 44 Unidades", "b": "Johnson's Baby", "p": 11.7, "pc": null, "old": null, "o": "", "g": "higiene"}, {"i": null, "n": "Loção Hidratante Neutrogena Body Care 400 ml", "b": "Neutrogena", "p": 34.9, "pc": 32.9, "old": null, "o": "", "g": "higiene"}, {"i": 69, "n": "Papel Higiênico Atualle Folha Dupla Neutro 20 m com 12 Unidades", "b": "Atualle", "p": 12.9, "pc": null, "old": null, "o": "", "g": "higiene"}, {"i": 70, "n": "Sabonete Flor de Ypê 85 g", "b": "Flor de Ypê", "p": 1.79, "pc": null, "old": null, "o": "", "g": "higiene"}, {"i": null, "n": "Sabonete Líquido Infantil Johnson'S Baby 400 ml", "b": "Johnson's Baby", "p": 32.8, "pc": null, "old": null, "o": "", "g": "higiene"}, {"i": null, "n": "Sabonete Líquido Lux Refil 200 ml", "b": "Lux", "p": 9.8, "pc": null, "old": null, "o": "", "g": "higiene"}, {"i": null, "n": "Sabonete Protex Antibacteriano 85 g Leve 6 Pague Menos", "b": "Protex", "p": 13.5, "pc": null, "old": null, "o": "", "g": "higiene"}, {"i": 70, "n": "Sabonete Siene 80 g", "b": "Siene", "p": 0.95, "pc": null, "old": null, "o": "", "g": "higiene"}, {"i": 70, "n": "Sabonete Vegetal Francis 90 g", "b": "Francis", "p": 3.45, "pc": null, "old": null, "o": "", "g": "higiene"}, {"i": null, "n": "Shampoo Pantene 510 ml", "b": "Pantene", "p": 32.9, "pc": null, "old": null, "o": "", "g": "higiene"}, {"i": 72, "n": "Shampoo ou Creme de Pentear Seda 300 ml", "b": "Seda", "p": 12.9, "pc": null, "old": null, "o": "", "g": "higiene"}, {"i": null, "n": "Balde Plástico Sanremo Oba 8 L Unidade", "b": "Sanremo", "p": 9.9, "pc": null, "old": null, "o": "", "g": "bazar"}, {"i": null, "n": "Lixeira Basculante Ecoblack 9 L", "b": "Ecoblack", "p": 19.9, "pc": null, "old": null, "o": "", "g": "bazar"}], "Sonda": [{"i": 85, "n": "Arroz Blue Ville Branco, Integral ou Parboilizado Pacote 1 kg", "b": "Blue Ville", "p": 4.89, "pc": 3.99, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Azeite de Oliva Cocinero Extra Virgem Pet 500 ml", "b": "Cocinero", "p": 25.99, "pc": 23.99, "old": null, "o": "", "g": "mercearia"}, {"i": 6, "n": "Café Pelé Tradicional ou Extraforte 500 g", "b": "Pelé", "p": 19.9, "pc": 18.9, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Macarrão C/ Ovos Renata Cortes Pacote 500 g (Exceto Ninho)", "b": "Renata", "p": 2.99, "pc": 2.59, "old": null, "o": "", "g": "mercearia"}, {"i": 21, "n": "Maionese Heinz Tradicional Frasco 390 g/400 g", "b": "Heinz", "p": 11.99, "pc": 10.99, "old": null, "o": "", "g": "mercearia"}, {"i": null, "n": "Abacaxi Pérola Unid.", "b": "", "p": 8.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Abóbora Japonesa kg", "b": "", "p": 4.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Alface Crespa Unid.", "b": "", "p": 2.79, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": 46, "n": "Alho Roxo Brasileiro Graúdo Cada 100 g", "b": "", "p": 2.29, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Ameixa Nacional kg", "b": "", "p": 8.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Banana Nanica kg", "b": "", "p": 3.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Batata Baroa kg", "b": "", "p": 8.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Batata-Doce Rosada kg", "b": "", "p": 4.69, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Kiwi Importado kg", "b": "", "p": 26.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": 52, "n": "Laranja Pera kg", "b": "", "p": 2.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": 55, "n": "Limão Taiti kg", "b": "", "p": 3.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Mamão Papaya Unid.", "b": "", "p": 6.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Manga Palmer kg", "b": "", "p": 4.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": 53, "n": "Maçã Fuji kg", "b": "", "p": 8.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Maçã Turma da Mônica Pacote 1 kg", "b": "Turma da Mônica", "p": 9.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Melão Amarelo kg", "b": "", "p": 4.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Ovos Vermelhos Caipira Tipo Grande Mantiqueira C/ 20 Unids", "b": "Mantiqueira", "p": 13.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Pepino Comum kg", "b": "", "p": 4.69, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Pera Portuguesa Importada kg", "b": "", "p": 16.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Pêssego Nacional kg", "b": "", "p": 10.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Uva Branca Bandeja 500 g", "b": "", "p": 9.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": null, "n": "Uva Vermelha Bandeja 500 g", "b": "", "p": 9.99, "pc": null, "old": null, "o": "", "g": "hortifruti"}, {"i": 37, "n": "Alcatra C/ Maminha Friboi Pedaço kg", "b": "Friboi", "p": 59.99, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": 40, "n": "Coxa C/ Sobrecoxa de Frango A Granel kg", "b": "", "p": 10.99, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Coxão Duro Friboi Pedaço kg", "b": "Friboi", "p": 49.99, "pc": 47.99, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Coxão Mole Friboi Pedaço kg", "b": "Friboi", "p": 49.99, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Filé de Frango Seara A Granel kg", "b": "Seara", "p": 24.99, "pc": 22.99, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Filé de Salmão Fresco A Granel kg", "b": "", "p": 99.9, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": 41, "n": "Linguiça Toscana ou Pernil Congelada Na Brasa Perdigão 700 g", "b": "Perdigão", "p": 19.9, "pc": 19.49, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Músculo do Traseiro Bovino Friboi Pedaço kg", "b": "Friboi", "p": 47.99, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": 76, "n": "Picanha Friboi Maturatta Peça kg", "b": "Friboi", "p": 99.9, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Tambaqui Inteiro Fresco kg", "b": "", "p": 24.49, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Tilápia Inteira Fresca kg", "b": "", "p": 19.99, "pc": null, "old": null, "o": "", "g": "acougue"}, {"i": null, "n": "Margarina Delícia Cremosa C/ Creme de Leite 1 kg", "b": "Delícia", "p": 10.9, "pc": 10.49, "old": null, "o": "", "g": "frios"}, {"i": null, "n": "Queijo de Coalho Espeto D'Or Seleção 300 g", "b": "D'or Seleção", "p": 19.99, "pc": null, "old": null, "o": "", "g": "frios"}, {"i": 79, "n": "Pão de Alho Santa Massa Tradicional ou Picante 400 g", "b": "Santa Massa", "p": 14.29, "pc": 13.95, "old": null, "o": "", "g": "padaria"}, {"i": 60, "n": "Cerveja Spaten Munich Puro Malte Lata 350 ml", "b": "Spaten", "p": 4.29, "pc": null, "old": null, "o": "", "g": "bebidas"}, {"i": null, "n": "Água Mineral Pouso Alto S/ Gás Pet 5 L", "b": "Pouso Alto", "p": 7.99, "pc": null, "old": null, "o": "", "g": "bebidas"}, {"i": null, "n": "Filé de Peito Pioneiro Iqf 1 kg", "b": "Pioneiro", "p": 19.9, "pc": null, "old": null, "o": "", "g": "congelados"}, {"i": null, "n": "Hambúrguer Bovino Tradicional Congelado Friboi 672 g", "b": "Friboi", "p": 14.9, "pc": 14.49, "old": null, "o": "", "g": "congelados"}]};
+// Dados do dia: no GitHub Pages lê dados.json; se não conseguir, usa os dados embutidos acima
+try{
+  var xhr=new XMLHttpRequest();
+  xhr.open('GET','dados.json?t='+Date.now(),false);
+  xhr.send();
+  if(xhr.status===200){
+    var novo=JSON.parse(xhr.responseText);
+    if(novo && novo.DATA){ DATA=novo.DATA; META=novo.META; OFFERS=novo.OFFERS; FOL=novo.FOL; }
+  }
+}catch(e){}
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var st={mode:'fol', club:false, list:[], store:null, q:{}};
+  try{ var sv=JSON.parse(localStorage.getItem('mc-v2')||'{}'); if(sv.list) st.list=sv.list; if(sv.club) st.club=true; if(sv.mode) st.mode=sv.mode; if(sv.q) st.q=sv.q; }catch(e){}
+  function save(){ try{ localStorage.setItem('mc-v2', JSON.stringify({list:st.list, club:st.club, mode:st.mode, q:st.q})); }catch(e){} }
+
+  var EM={mercearia:'🥫',hortifruti:'🥬',acougue:'🥩',frios:'🧀',padaria:'🍞',bebidas:'🥤',limpeza:'🧴',higiene:'🧼',churrasco:'🔥'};
+  var POP=['Arroz branco tipo 1','Feijão carioca','Café torrado e moído','Leite UHT integral','Óleo de soja','Açúcar refinado','Ovos brancos','Frango inteiro','Peito de frango','Banana prata','Tomate italiano','Batata','Cebola','Papel higiênico','Detergente líquido','Sabão em pó','Pão francês','Queijo muçarela'];
+  function br(v){ return v.toFixed(2).replace('.',','); }
+  function norm(s){ return (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); }
+  function nome(l){ return l.split(' · ')[0]; }
+  function qtd(l){ return l.split(' · ')[1]||''; }
+
+  // quantidade: a granel (1 kg) muda em gramas; o resto, em unidades
+  var PASSOS=[100,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,5000];
+  function granel(l){ return qtd(l)==='1 kg' && ['hortifruti','acougue','frios'].indexOf(ALL[l])>=0; }
+  function fator(l){ var q=st.q[l]; return granel(l) ? (q||1000)/1000 : (q||1); }
+  function qtxt(l){
+    if(granel(l)){ var g=st.q[l]||1000; return g<1000 ? g+' g' : (g/1000).toString().replace('.',',')+' kg'; }
+    var n=st.q[l]||1; return n+' un';
+  }
+  function passo(l,dir){
+    if(granel(l)){ var g=st.q[l]||1000, i=PASSOS.indexOf(g); if(i<0) i=7; i=Math.max(0,Math.min(PASSOS.length-1,i+dir)); st.q[l]=PASSOS[i]; }
+    else { st.q[l]=Math.max(1,Math.min(20,(st.q[l]||1)+dir)); }
+    save(); render();
+  }
+
+  // universo de produtos: uniao dos dois modos
+  var ALL={};
+  ['fol','site'].forEach(function(m){ DATA[m].items.forEach(function(r){ var nc=DATA[m].cols.length; ALL[r[0]]=r[nc+3]; }); });
+  var NAMES=Object.keys(ALL).sort(function(a,b){return a.localeCompare(b,'pt');});
+
+  function row(label){ var d=DATA[st.mode]; for(var i=0;i<d.items.length;i++) if(d.items[i][0]===label) return d.items[i]; return null; }
+  function price(p){ return p ? (st.club ? p[1] : p[0]) : null; }
+
+  function compute(){
+    var d=DATA[st.mode], nc=d.cols.length;
+    var res=d.cols.map(function(s){ return {s:s, have:0, tot:0, miss:[]}; });
+    st.list.forEach(function(l){
+      var r=row(l);
+      d.cols.forEach(function(s,k){ var v=r?price(r[1+k]):null; if(v!=null){ res[k].have++; res[k].tot+=v*fator(l); } else res[k].miss.push(nome(l)); });
+    });
+    res.sort(function(a,b){ return (b.have-a.have) || (a.tot-b.tot); });
+    return res;
+  }
+
+  function render(){
+    $('mLoja').setAttribute('aria-pressed', st.mode==='fol');
+    $('mSite').setAttribute('aria-pressed', st.mode==='site');
+    $('date').textContent = META.date + (st.mode==='fol' ? ' · ofertas dos folhetos' : ' · preços dos sites');
+    var d=DATA[st.mode], nc=d.cols.length;
+    // ofertas
+    $('offers').innerHTML = OFFERS.filter(function(o){return o.m===st.mode;}).map(function(o){
+      var on=st.list.indexOf(o.l)>=0, pct=Math.round((1-o.p/o.old)*100);
+      return '<div class="of"><div class="pic" style="background:'+o.bg+'"><span class="off">-'+pct+'%</span>'+(o.club?'<span class="cl">CLUBE</span>':'')+o.e+'</div>'+
+        '<div class="nm">'+o.n+'</div><div class="bb">'+(o.b||'&nbsp;')+'</div><div class="old">R$ '+br(o.old)+'</div><div class="pr">R$ '+br(o.p)+'</div><div class="st">'+o.s+'</div>'+
+        '<button class="add'+(on?' on':'')+'" data-l="'+o.l+'">'+(on?'✓ Na lista':'+ Adicionar')+'</button></div>';
+    }).join('');
+    // chips
+    $('chips').innerHTML = POP.map(function(p){
+      var l=NAMES.filter(function(n){return nome(n)===p;})[0]; if(!l) return '';
+      var on=st.list.indexOf(l)>=0;
+      return '<button class="chip'+(on?' on':'')+'" data-l="'+l+'">'+(on?'✓ ':'<span class="plus">+</span>')+p.replace(' tipo 1','').replace(' torrado e moído','').replace(' UHT integral','').replace(' brancos','').replace(' refinado','')+'</button>';
+    }).join('');
+    // resultado
+    if(!st.list.length){
+      $('res').innerHTML = '<div class="card result guia"><h3>Como funciona</h3>'+
+        '<div class="passo"><b class="n">1</b><div><strong>Monte sua lista</strong>Busque acima ou toque nos produtos mais comprados.</div></div>'+
+        '<div class="passo"><b class="n">2</b><div><strong>A gente mostra onde sai mais barato</strong>Comparamos sua lista em todos os mercados de Indaiatuba.</div></div>'+
+        '<div class="ok">🧺 Sua lista aparece aqui</div></div>';
+      $('hList').hidden=true; $('list').hidden=true; $('wa').setAttribute('aria-disabled','true'); return;
+    }
+    var R=compute();
+    if(!st.pick || !R.some(function(x){return x.s===st.store;})) st.store=R[0].s;
+    var best=R[0], cur=R.filter(function(x){return x.s===st.store;})[0];
+    var n=st.list.length;
+    var html='<div class="card result"><div class="lbl">'+(st.mode==='fol'?'Pra sua lista, vá ao':'Pra sua lista, peça no')+'</div>'+
+      '<div class="win"><b>'+best.s+'</b><span class="tot">R$ '+br(best.tot)+'</span></div>'+
+      '<div class="sub">Tem <b>'+best.have+' dos seus '+n+'</b> produtos'+(st.mode==='fol'?' em oferta':'')+'</div>'+
+      (function(){ var same=R.filter(function(x){return x.have===best.have && x.s!==best.s;}); if(!same.length) return ''; var w=same[same.length-1]; var eco=w.tot-best.tot; return eco>0.5?'<div class="eco">💰 Você economiza <b>R$ '+br(eco)+'</b> em vez de comprar no '+w.s+'</div>':''; })()+
+      (best.miss.length?'<div class="miss">Sem oferta aqui: '+best.miss.join(', ')+'</div>':'')+
+      '<button class="done" id="done">✅ Pronto! Vou comprar no '+st.store+'</button>'+
+      '<div class="club"><span>Tenho cartão de clube do mercado</span><button class="sw" id="club" aria-pressed="'+st.club+'" aria-label="Cartão de clube"></button></div></div>';
+    if(R.length>1){
+      html+='<h2>Compare <small>toque para ver</small></h2><div class="alts">'+R.map(function(x){
+        return '<button class="alt'+(x.s===st.store?' on':'')+'" data-s="'+x.s+'"><b>'+x.s+'</b><span>tem '+x.have+' de '+n+'</span><span class="v">R$ '+br(x.tot)+'</span></button>';
+      }).join('')+'</div>';
+    }
+    $('res').innerHTML=html;
+    // lista
+    $('hList').hidden=false; $('list').hidden=false;
+    $('cnt').textContent = n+(n>1?' itens':' item')+' · preços no '+st.store;
+    var k=d.cols.indexOf(st.store);
+    $('list').innerHTML = st.list.map(function(l){
+      var r=row(l), cat=ALL[l], f=fator(l);
+      var v=r?price(r[1+k]):null, b=r?(r[nc+1]||[])[k]:'';
+      var others=[]; if(r) d.cols.forEach(function(s,j){ var x=price(r[1+j]); if(x!=null) others.push({s:s,v:x*f}); });
+      var vu=v; if(v!=null) v=v*f;
+      others.sort(function(a,b){return a.v-b.v;});
+      var tag='';
+      if(v==null) tag = others.length ? '<span class="tag none">Sem oferta aqui · '+others[0].s+' R$ '+br(others[0].v)+'</span>' : '<span class="tag none">Sem oferta hoje</span>';
+      else if(others.length>1 && others[0].v < v-0.004) tag='<span class="tag other">R$ '+br(v-others[0].v)+' mais barato no '+others[0].s+'</span>';
+      else if(others.length>1) tag='<span class="tag best">Menor preço da cidade</span>';
+      return '<div class="it"><div class="em">'+(EM[cat]||'🛒')+'</div><div class="mid"><div class="n">'+nome(l)+'</div><div class="b">'+[granel(l)?'':qtd(l), (b||'').split(' · ')[0]].filter(Boolean).join(' · ')+'</div>'+tag+
+        '<div class="qs"><button data-q="'+l+'" data-d="-1" aria-label="Menos">−</button><span>'+qtxt(l)+'</span><button data-q="'+l+'" data-d="1" aria-label="Mais">+</button></div></div>'+
+        '<div><div class="p">'+(v!=null?'R$ '+br(v):'—')+'</div>'+(vu!=null&&(granel(l)||f>1)?'<div class="pu">R$ '+br(vu)+(granel(l)?'/kg':' cada')+'</div>':'')+'</div><button class="x" data-rm="'+l+'" aria-label="Remover">×</button></div>';
+    }).join('');
+    // whatsapp
+    var lines=st.list.map(function(l){ return '☐ '+nome(l)+' · '+(granel(l)||fator(l)>1?qtxt(l)+(granel(l)?'':' de '+qtd(l)):qtd(l)); });
+    var txt='🛒 Minha lista do mercado\n'+lines.join('\n')+'\n\nOnde comprar mais barato hoje? Veja no MercaCerto 💜';
+    $('wa').href='https://wa.me/?text='+encodeURIComponent(txt);
+    $('wa').setAttribute('aria-disabled','false');
+  }
+
+  function add(l){ st.pick=false; if(st.list.indexOf(l)<0){ st.list.push(l); toast('Adicionado: '+nome(l)); } save(); render(); }
+  function remove(l){ st.pick=false; st.list=st.list.filter(function(x){return x!==l;}); delete st.q[l]; save(); render(); }
+  function toast(t){ var e=$('toast'); e.textContent=t; e.classList.add('on'); clearTimeout(e._t); e._t=setTimeout(function(){e.classList.remove('on');},1400); }
+
+  // busca
+  var act=-1;
+  function suggest(){
+    var q=norm($('q').value.trim()); var box=$('sugg');
+    if(q.length<2){ box.classList.remove('on'); box.innerHTML=''; return; }
+    var hits=NAMES.filter(function(n){ return norm(n).indexOf(q)>=0; }).sort(function(a,b){ var sa=norm(a).indexOf(q)===0?0:(norm(a).indexOf(' '+q)>=0?1:2), sb=norm(b).indexOf(q)===0?0:(norm(b).indexOf(' '+q)>=0?1:2); return sa-sb; }).slice(0,7);
+    if(!hits.length){ box.innerHTML='<button disabled><span>Ainda não comparamos esse produto</span></button>'; box.classList.add('on'); return; }
+    act=-1;
+    box.innerHTML=hits.map(function(n){ var on=st.list.indexOf(n)>=0; return '<button data-l="'+n+'"><span>'+(EM[ALL[n]]||'🛒')+' '+nome(n)+' <small>'+qtd(n)+'</small></span><small>'+(on?'✓ na lista':'+ adicionar')+'</small></button>'; }).join('');
+    box.classList.add('on');
+  }
+  $('q').addEventListener('input', suggest);
+  $('q').addEventListener('keydown', function(e){
+    var bs=$('sugg').querySelectorAll('button[data-l]'); if(!bs.length) return;
+    if(e.key==='ArrowDown'){ act=Math.min(act+1,bs.length-1); } else if(e.key==='ArrowUp'){ act=Math.max(act-1,0); }
+    else if(e.key==='Enter'){ e.preventDefault(); var b=bs[act<0?0:act]; add(b.getAttribute('data-l')); $('q').value=''; suggest(); return; } else return;
+    e.preventDefault(); bs.forEach(function(b,i){ b.classList.toggle('act', i===act); });
+  });
+  $('sugg').addEventListener('click', function(e){ var b=e.target.closest('button[data-l]'); if(!b) return; add(b.getAttribute('data-l')); $('q').value=''; suggest(); $('q').focus(); });
+  document.addEventListener('click', function(e){ if(!e.target.closest('.search')) $('sugg').classList.remove('on'); });
+
+  $('offers').addEventListener('click', function(e){ var b=e.target.closest('.add'); if(!b) return; var l=b.getAttribute('data-l'); if(st.list.indexOf(l)>=0) remove(l); else add(l); });
+  $('chips').addEventListener('click', function(e){ var b=e.target.closest('.chip'); if(!b) return; var l=b.getAttribute('data-l'); if(st.list.indexOf(l)>=0) remove(l); else add(l); });
+  $('list').addEventListener('click', function(e){ var q=e.target.closest('[data-q]'); if(q){ passo(q.getAttribute('data-q'), +q.getAttribute('data-d')); return; } var b=e.target.closest('[data-rm]'); if(b) remove(b.getAttribute('data-rm')); });
+  $('res').addEventListener('click', function(e){
+    if(e.target.id==='club'){ st.club=!st.club; save(); render(); return; }
+    if(e.target.closest('#done')){ festa(); return; }
+    var a=e.target.closest('.alt'); if(a){ st.store=a.getAttribute('data-s'); st.pick=true; render(); }
+  });
+  $('mLoja').addEventListener('click', function(){ st.mode='fol'; st.store=null; st.pick=false; save(); render(); });
+  $('mSite').addEventListener('click', function(){ st.mode='site'; st.store=null; st.pick=false; save(); render(); });
+  $('clear').addEventListener('click', function(){ if(!st.list.length) return; st.list=[]; st.q={}; st.store=null; save(); render(); toast('Lista limpa'); });
+
+  // ofertas do dia (folhetos completos)
+  var LAB={}; (function(){ var d=DATA.fol; (d.ids||[]).forEach(function(id,j){ LAB[id]=d.items[j][0]; }); var e=DATA.site; (e.ids||[]).forEach(function(id,j){ if(!LAB[id]) LAB[id]=e.items[j][0]; }); })();
+  var CATN={mercearia:'Mercearia',hortifruti:'Hortifrúti',acougue:'Açougue',frios:'Frios e laticínios',padaria:'Padaria',bebidas:'Bebidas',congelados:'Congelados',limpeza:'Limpeza',higiene:'Higiene',bazar:'Bazar',pet:'Pet',outros:'Outros',churrasco:'Churrasco'};
+  var fs=null;
+  function bestFol(l){ var r=null, d=DATA.fol; d.items.forEach(function(x){ if(x[0]===l) r=x; }); if(!r) return null; var v=[]; d.cols.forEach(function(s,k){ var p=price(r[1+k]); if(p!=null) v.push({s:s,v:p}); }); v.sort(function(a,b){return a.v-b.v;}); return v; }
+  // melhor preço de cada produto do catálogo entre os folhetos
+  var ORD=['hortifruti','acougue','frios','padaria','mercearia','bebidas','congelados','limpeza','higiene','bazar','pet','outros'];
+  function melhores(){
+    var d=DATA.fol, nc=d.cols.length, out=[];
+    d.items.forEach(function(r){
+      var v=[]; d.cols.forEach(function(s,k){ var p=price(r[1+k]); if(p!=null) v.push({s:s,v:p,b:((r[nc+1]||[])[k]||'').split(' · ')[0]}); });
+      if(!v.length) return; v.sort(function(a,b){return a.v-b.v;});
+      out.push({l:r[0], g:r[nc+3], s:v[0].s, v:v[0].v, b:v[0].b, s2:v.length>1?v[1].s:'', eco:v.length>1?v[1].v-v[0].v:0});
+    });
+    out.sort(function(a,b){ var x=ORD.indexOf(a.g), y=ORD.indexOf(b.g); return (x<0?99:x)-(y<0?99:y) || nome(a.l).localeCompare(nome(b.l),'pt'); });
+    return out;
+  }
+  // festa: resumo da economia + confete
+  function festa(){
+    var R=compute(), c=R.filter(function(x){return x.s===st.store;})[0]; if(!c) return;
+    var mais=R.filter(function(x){return x.have===c.have && x.s!==c.s && x.tot>c.tot;}).sort(function(a,b){return b.tot-a.tot;})[0];
+    var eco=mais?mais.tot-c.tot:0, n=st.list.length;
+    $('pbox').innerHTML = eco>0.5
+      ? '<div class="e">🎉</div><h3>Excelente!</h3><div class="k">Você vai economizar</div><div class="big">R$ '+br(eco)+'</div><div class="k">comprando no <b>'+c.s+'</b> em vez do '+mais.s+'</div>'+
+        '<div class="s">'+n+(n>1?' produtos':' produto')+' · total R$ '+br(c.tot)+'</div><button id="pok">Boas compras! 🛒</button>'
+      : '<div class="e">🎉</div><h3>Lista pronta!</h3><div class="k">O melhor lugar pra sua lista hoje é o <b>'+c.s+'</b></div>'+
+        '<div class="s">'+n+(n>1?' produtos':' produto')+' · total R$ '+br(c.tot)+'</div><button id="pok">Boas compras! 🛒</button>';
+    $('party').hidden=false;
+    try{ navigator.vibrate && navigator.vibrate([40,30,60]); }catch(e){}
+    confete();
+  }
+  function confete(){
+    var cv=$('conf'), cx=cv.getContext('2d'), W=cv.width=innerWidth, H=cv.height=innerHeight;
+    if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var cores=['#22B8E8','#0B6BCB','#FACC15','#22C55E','#F43F5E','#A78BFA','#FFFFFF'], P=[];
+    for(var i=0;i<160;i++){ var lado=i%2; P.push({x:lado?W+10:-10, y:H*0.55+Math.random()*H*0.2, vx:(lado?-1:1)*(4+Math.random()*7), vy:-(9+Math.random()*9), w:6+Math.random()*6, h:8+Math.random()*8, r:Math.random()*6, vr:(Math.random()-.5)*0.4, c:cores[i%cores.length]}); }
+    var t0=null;
+    function f(t){ if(!t0) t0=t; var dt=t-t0; cx.clearRect(0,0,W,H);
+      P.forEach(function(p){ p.vy+=0.32; p.vx*=0.99; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr;
+        cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r); cx.globalAlpha=Math.max(0,1-dt/3200); cx.fillStyle=p.c; cx.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2))); cx.restore(); });
+      if(dt<3200 && !$('party').hidden) requestAnimationFrame(f); else cx.clearRect(0,0,W,H);
+    }
+    requestAnimationFrame(f);
+  }
+  $('party').addEventListener('click', function(e){ if(e.target.id==='pok' || e.target.id==='party' || e.target.id==='conf') $('party').hidden=true; });
+
+  function renderAll(){
+    var stores=Object.keys(FOL).sort(function(a,b){return FOL[b].length-FOL[a].length;});
+    if(!fs) fs='__best';
+    var MB=melhores();
+    $('fchips').innerHTML='<button class="chip'+(fs==='__best'?' on':'')+'" data-f="__best">🏆 Melhores preços</button>'+stores.map(function(n){ return '<button class="chip'+(n===fs?' on':'')+'" data-f="'+n+'">'+n+'</button>'; }).join('');
+    var lc='';
+    if(fs==='__best'){
+      var W={}; MB.forEach(function(o){ W[o.s]=(W[o.s]||0)+1; });
+      var WS=Object.keys(W).sort(function(a,b){return W[b]-W[a];}), mx=W[WS[0]]||1;
+      var rank='<div class="rank"><h3>Quem tem mais menores preços hoje</h3><p>Entre '+MB.length+' produtos comparados nos folhetos</p>'+
+        WS.map(function(s,i){ return '<div class="rk'+(i===0?' top':'')+'"><span class="nm">'+(i===0?'🏆 ':'')+s+'</span><span class="rb"><i style="width:'+Math.round(W[s]/mx*100)+'%"></i></span><b>'+W[s]+'</b></div>'; }).join('')+
+        '</div>';
+      $('flist').innerHTML=rank+'<p class="bhint">Cada produto uma vez só, no mercado onde está mais barato hoje.</p>'+MB.map(function(o){
+        var sec=o.g!==lc?'<div class="sep">'+(CATN[o.g]||o.g)+'</div>':''; lc=o.g;
+        var on=st.list.indexOf(o.l)>=0;
+        var tag='<span class="tag best">'+o.s+'</span>'+(o.eco>0.004?' <span class="tag eco2">R$ '+br(o.eco)+' a menos que '+o.s2+'</span>':'');
+        return sec+'<div class="it"><div class="em">'+(EM[o.g]||'🛒')+'</div><div class="mid"><div class="n">'+nome(o.l)+'</div><div class="b">'+[qtd(o.l),o.b].filter(Boolean).join(' · ')+'</div>'+tag+'</div>'+
+          '<div class="p">R$ '+br(o.v)+'</div>'+
+          '<button class="plus'+(on?' on':'')+'" data-l="'+o.l+'" aria-label="Adicionar à lista">'+(on?'✓':'+')+'</button></div>';
+      }).join('');
+      return;
+    }
+    $('flist').innerHTML=FOL[fs].map(function(o){
+      var sec=o.g!==lc?'<div class="sep">'+(CATN[o.g]||o.g)+'</div>':''; lc=o.g;
+      var l=o.i?LAB[o.i]:null, on=l&&st.list.indexOf(l)>=0, tag='';
+      if(l){ var v=bestFol(l); if(v&&v.length>1&&v[0].s===fs) tag='<span class="tag best">Menor preço entre os folhetos</span>'; }
+      var pr=st.club&&o.pc?o.pc:(o.p!=null?o.p:o.pc);
+      return sec+'<div class="it"><div class="em">'+(EM[o.g]||EM[{frios:'frios',padaria:'padaria'}[o.g]]||'🛒')+'</div><div class="mid"><div class="n">'+o.n+'</div><div class="b">'+[o.b,o.o].filter(Boolean).join(' · ')+'</div>'+tag+'</div>'+
+        '<div class="p">'+(o.old?'<span class="old">R$ '+br(o.old)+'</span>':'')+'R$ '+br(pr)+(o.pc&&o.p!=null&&!st.club?'<span class="clb">clube R$ '+br(o.pc)+'</span>':'')+'</div>'+
+        (l?'<button class="plus'+(on?' on':'')+'" data-l="'+l+'" aria-label="Adicionar à lista">'+(on?'✓':'+')+'</button>':'<span style="width:34px"></span>')+'</div>';
+    }).join('');
+  }
+  $('openAll').addEventListener('click', function(){ $('all').hidden=false; renderAll(); $('all').scrollTop=0; });
+  $('closeAll').addEventListener('click', function(){ $('all').hidden=true; render(); });
+  $('fchips').addEventListener('click', function(e){ var b=e.target.closest('.chip'); if(b){ fs=b.getAttribute('data-f'); renderAll(); $('all').scrollTop=0; } });
+  $('flist').addEventListener('click', function(e){ var b=e.target.closest('.plus'); if(!b) return; var l=b.getAttribute('data-l'); if(st.list.indexOf(l)>=0) remove(l); else add(l); renderAll(); });
+  render();
+})();
+</script>
+</body>
+</html>
