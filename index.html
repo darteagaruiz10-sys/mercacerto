@@ -165,6 +165,17 @@ h2 small{font-weight:600;color:var(--muted);font-size:12px}
 .plus.on{background:var(--good);color:#fff;font-size:15px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:20}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+/* Telas grandes (computador): duas colunas. No celular nada muda. */
+@media (min-width:960px){
+  .wrap{max-width:1160px;padding:24px 32px 120px}
+  .view .wrap{max-width:760px}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+  .colB>h2:first-child{margin-top:0}
+  .colB>h2:first-child small{display:none}
+  .offers{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));overflow:visible;scroll-snap-type:none}
+  .hero{padding:28px 26px 24px}
+  .hero h1{font-size:30px}
+}
 </style>
 </head>
 <body>
@@ -175,6 +186,8 @@ h2 small{font-weight:600;color:var(--muted);font-size:12px}
   </header>
   <div class="date" id="date"></div>
 
+  <div class="cols">
+  <div class="colA">
   <section class="hero">
     <h1>O que você precisa comprar hoje?</h1>
     <p>A gente encontra onde sua lista sai mais barata.</p>
@@ -194,6 +207,8 @@ h2 small{font-weight:600;color:var(--muted);font-size:12px}
   <h2 id="hList" hidden>Sua lista <small id="cnt"></small></h2>
   <div class="card items" id="list" hidden></div>
 
+  </div>
+  <div class="colB">
   <h2>Ofertas que valem a pena <small>deslize →</small></h2>
   <div class="offers" id="offers"></div>
 
@@ -202,6 +217,8 @@ h2 small{font-weight:600;color:var(--muted);font-size:12px}
 
   <button class="allbtn" id="openAll">📰 Ver todas as ofertas do dia <span>→</span></button>
   <p class="foot">Preços de folhetos e sites de hoje, para Indaiatuba. Ofertas valem enquanto durarem os estoques.</p>
+  </div>
+  </div>
 </div>
 
 <div class="view" id="all" hidden>
