@@ -112,6 +112,7 @@ h2 small{font-weight:600;color:var(--muted);font-size:12px}
 .of .add.on{background:var(--good);color:#fff}
 .empty{padding:28px 20px;text-align:center;color:var(--muted);font-size:14px}
 .empty .big{font-size:38px;margin-bottom:6px}
+.offers .empty{flex:1 1 100%;grid-column:1/-1}
 .guia{padding:20px 18px}
 .guia h3{margin:0 0 14px;font-size:17px;font-weight:800;color:var(--ink)}
 .passo{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
@@ -166,15 +167,30 @@ h2 small{font-weight:600;color:var(--muted);font-size:12px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:20}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 /* Telas grandes (computador): duas colunas. No celular nada muda. */
+.navb{display:none;gap:8px}
+.navb button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:22px;font-weight:700;line-height:1;cursor:pointer;box-shadow:var(--shadow)}
+.navb button:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
 @media (min-width:960px){
-  .wrap{max-width:1160px;padding:24px 32px 120px}
+  .wrap{max-width:1200px;padding:24px 32px 120px}
   .view .wrap{max-width:760px}
-  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
-  .colB>h2:first-child{margin-top:0}
-  .colB>h2:first-child small{display:none}
-  .offers{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));overflow:visible;scroll-snap-type:none}
+  .hero{display:grid;grid-template-columns:1.1fr 1fr;grid-template-areas:"t s" "p m";column-gap:40px;align-items:center;padding:40px 44px 36px}
+  .hero h1{grid-area:t;font-size:36px!important}
+  .hero p{grid-area:p;font-size:16px;margin:0}
+  .hero .search{grid-area:s;align-self:end}
+  .hero .mode{grid-area:m;align-self:start}
+  h2{font-size:19px;margin:34px 4px 14px}
+  h2 small.hint{display:none}
+  .navb{display:inline-flex}
+  .offers{gap:16px;padding:4px 4px 16px}
+  .of{flex:0 0 205px}
+  .of .pic{height:120px;font-size:56px}
+  .of .nm{font-size:14px}
+  .chip{font-size:14px;padding:10px 16px}
+  header{padding:8px 2px 18px}
+  .brand{gap:14px;font-size:30px}
+  .brand img{height:60px}
+  .date{font-size:14px;margin:-8px 2px 20px}
   .hero{padding:28px 26px 24px}
-  .hero h1{font-size:30px}
 }
 </style>
 </head>
@@ -209,7 +225,7 @@ h2 small{font-weight:600;color:var(--muted);font-size:12px}
 
   </div>
   <div class="colB">
-  <h2>Ofertas que valem a pena <small>deslize →</small></h2>
+  <h2>Ofertas que valem a pena <small class="hint">deslize →</small><span class="navb"><button id="ofPrev" aria-label="Ofertas anteriores">‹</button><button id="ofNext" aria-label="Próximas ofertas">›</button></span></h2>
   <div class="offers" id="offers"></div>
 
   <h2>Mais comprados <small>toque para adicionar</small></h2>
@@ -397,10 +413,18 @@ try{
     if(novo && novo.DATA){ DATA=novo.DATA; META=novo.META; OFFERS=novo.OFFERS; FOL=novo.FOL; }
   }
 }catch(e){}
+// Setas da galeria de ofertas (aparecem só no computador)
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest && ev.target.closest('#ofPrev,#ofNext');
+  if(!b) return;
+  var o=document.getElementById('offers');
+  o.scrollBy({left:(b.id==='ofNext'?1:-1)*o.clientWidth*0.9, behavior:'smooth'});
+});
 (function(){
   var $=function(id){return document.getElementById(id);};
   var st={mode:'fol', club:false, list:[], store:null, q:{}};
   try{ var sv=JSON.parse(localStorage.getItem('mc-v2')||'{}'); if(sv.list) st.list=sv.list; if(sv.club) st.club=true; if(sv.mode) st.mode=sv.mode; if(sv.q) st.q=sv.q; }catch(e){}
+  if(st.mode==='fol' && !DATA.fol.items.length) st.mode='site';  // sem folhetos hoje: abre direto nos sites
   function save(){ try{ localStorage.setItem('mc-v2', JSON.stringify({list:st.list, club:st.club, mode:st.mode, q:st.q})); }catch(e){} }
 
   var EM={mercearia:'🥫',hortifruti:'🥬',acougue:'🥩',frios:'🧀',padaria:'🍞',bebidas:'🥤',limpeza:'🧴',higiene:'🧼',churrasco:'🔥'};
@@ -455,6 +479,7 @@ try{
         '<div class="nm">'+o.n+'</div><div class="bb">'+(o.b||'&nbsp;')+'</div><div class="old">R$ '+br(o.old)+'</div><div class="pr">R$ '+br(o.p)+'</div><div class="st">'+o.s+'</div>'+
         '<button class="add'+(on?' on':'')+'" data-l="'+o.l+'">'+(on?'✓ Na lista':'+ Adicionar')+'</button></div>';
     }).join('');
+    if(!$('offers').innerHTML) $('offers').innerHTML='<div class="card empty"><div class="big">📰</div>'+(st.mode==='fol'?'Os folhetos desta semana ainda não chegaram.<br>Toque em <b>📱 Peço pelo site</b> para ver as ofertas de hoje.':'Nenhuma oferta especial hoje.')+'</div>';
     // chips
     $('chips').innerHTML = POP.map(function(p){
       var l=NAMES.filter(function(n){return nome(n)===p;})[0]; if(!l) return '';
